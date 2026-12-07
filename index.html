@@ -1,177 +1,641 @@
-#!/usr/bin/env python3
-"""
-Patch Findora index.html:
- 1. Hapus seluruh fitur Konsultasi Hukum (menu, kartu, form, JS, kamus EN).
- 2. Ubah menu CCTV jadi daftar tautan CCTV online gratis (akses kapan saja).
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Findora — Layanan Pencarian Barang & Bantuan Dokumen</title>
+<script>try{var s=localStorage.getItem('findora_theme');if(s==='dark'||(!s&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}</script>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script>tailwind.config={darkMode:'class',theme:{extend:{fontFamily:{sans:['"Plus Jakarta Sans"','system-ui','sans-serif'],serif:['Fraunces','Georgia','serif']},colors:{brand:{50:'#f0fdfa',200:'#99f6e4',500:'#14b8a6',600:'#0d9488',700:'#0f766e'}}}}}</script>
+<style>
+:root{--bg-canvas:#f3f6f9;--bg-surface:#fff;--bg-surface-glass:rgba(255,255,255,.9);--bg-surface-muted:#f8fafc;--bg-surface-subtle:#f1f5f9;--bg-input:#fff;--text-primary:#0f172a;--text-secondary:#334155;--text-muted:#64748b;--border-color:#e2e8f0;--border-strong:#cbd5e1;--accent-primary:#0d9488;--accent-hover:#0f766e;--accent-soft:#f0fdfa;--accent-border:#99f6e4;--accent-text:#0f766e;--btn-bg:#0f172a;--btn-hover:#1e293b;--warn-bg:#fffbeb;--warn-bd:#fde68a;--warn-tx:#b45309;--dng-bg:#fff1f2;--dng-bd:#fecdd3;--dng-tx:#be123c;--shadow:0 1px 3px rgba(15,23,42,.05)}
+html.dark{--bg-canvas:#080d16;--bg-surface:#111827;--bg-surface-glass:rgba(17,24,39,.92);--bg-surface-muted:#172133;--bg-surface-subtle:#1e293b;--bg-input:#0b1220;--text-primary:#f8fafc;--text-secondary:#cbd5e1;--text-muted:#94a3b8;--border-color:#233044;--border-strong:#334155;--accent-primary:#14b8a6;--accent-hover:#0d9488;--accent-soft:rgba(20,184,166,.14);--accent-border:rgba(45,212,191,.32);--accent-text:#2dd4bf;--btn-bg:#0d9488;--btn-hover:#0f766e;--warn-bg:rgba(245,158,11,.14);--warn-bd:rgba(251,191,36,.32);--warn-tx:#fcd34d;--dng-bg:rgba(244,63,94,.14);--dng-bd:rgba(251,113,133,.32);--dng-tx:#fda4af;--shadow:0 2px 6px rgba(0,0,0,.35)}
+body{background:var(--bg-canvas);color:var(--text-primary);transition:background-color .25s,color .25s}
+.fd-header{background:var(--bg-surface-glass);border-bottom:1px solid var(--border-color)}
+.fd-surface{background:var(--bg-surface);border:1px solid var(--border-color);box-shadow:var(--shadow)}
+.fd-surface-muted{background:var(--bg-surface-muted);border:1px solid var(--border-color)}
+.fd-surface-subtle{background:var(--bg-surface-subtle);border:1px solid var(--border-color)}
+.fd-card-interactive{background:var(--bg-surface);border:1px solid var(--border-color);box-shadow:var(--shadow)}
+.fd-card-interactive:hover{border-color:var(--accent-primary)}
+.fd-tile-interactive{background:var(--bg-surface-muted);border:1px solid var(--border-color)}
+.fd-tile-interactive:hover{background:var(--accent-soft);border-color:var(--accent-border)}
+.fd-text-primary{color:var(--text-primary)}.fd-text-secondary{color:var(--text-secondary)}.fd-text-muted{color:var(--text-muted)}.fd-accent-text{color:var(--accent-text)}.fd-border{border-color:var(--border-color)}
+.fd-input{background:var(--bg-input);border:1px solid var(--border-strong);color:var(--text-primary)}
+.fd-input::placeholder{color:var(--text-muted);opacity:.8}
+.fd-input:focus{outline:none;border-color:var(--accent-primary);box-shadow:0 0 0 3px var(--accent-soft)}
+html.dark .fd-input{color-scheme:dark}
+.fd-btn-primary{background:var(--btn-bg);color:#fff}.fd-btn-primary:hover:not(:disabled){background:var(--btn-hover)}
+.fd-btn-accent{background:var(--accent-primary);color:#fff}.fd-btn-accent:hover:not(:disabled){background:var(--accent-hover)}
+.fd-btn-primary:disabled,.fd-btn-accent:disabled{opacity:.48;cursor:not-allowed}
+.fd-btn-secondary{background:var(--bg-surface);border:1px solid var(--border-strong);color:var(--text-primary)}.fd-btn-secondary:hover{background:var(--bg-surface-subtle)}
+.fd-btn-soft{background:var(--bg-surface-subtle);color:var(--text-primary)}.fd-btn-soft:hover{background:var(--border-color)}
+.fd-tab-group{background:var(--bg-surface-subtle);border:1px solid var(--border-color)}
+.fd-tab-btn{color:var(--text-muted)}.fd-tab-btn:hover{color:var(--text-primary)}
+.fd-tab-btn.is-active{background:var(--bg-surface);color:var(--text-primary);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.fd-badge-accent{background:var(--accent-soft);border:1px solid var(--accent-border);color:var(--accent-text)}
+.fd-badge-warn{background:var(--warn-bg);border:1px solid var(--warn-bd);color:var(--warn-tx)}
+.fd-badge-danger{background:var(--dng-bg);border:1px solid var(--dng-bd);color:var(--dng-tx)}
+.fd-badge-neutral{background:var(--bg-surface-subtle);border:1px solid var(--border-color);color:var(--text-secondary)}
+.nav-item{color:var(--text-secondary)}.nav-item:hover{background:var(--bg-surface-muted);color:var(--text-primary)}
+.nav-item.active{background:var(--btn-bg);color:#fff;font-weight:700;box-shadow:0 8px 20px -6px rgba(13,148,136,.35)}
+.mob-nav{color:var(--text-muted)}.mob-nav.is-active{color:var(--accent-text);font-weight:800}
+.view-section{display:none}.view-section.active{display:block}
+.pb-safe{padding-bottom:env(safe-area-inset-bottom,0)}
+/* intro & maskot */
+#fdIntro{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;text-align:center;background:linear-gradient(180deg,#7dd3fc,#bae6fd 55%,#ccfbf1);color:#0f3d3a;transition:opacity .7s,visibility .7s,transform .7s}
+#fdIntro.fd-hide{opacity:0;visibility:hidden;transform:scale(1.05);pointer-events:none}
+#fdIntro .box{display:flex;flex-direction:column;align-items:center;padding:16px 24px}
+#fdMascotBig{height:clamp(150px,32vh,260px);aspect-ratio:200/220}
+#fdMascotBig svg,.fd-dashboard-mascot svg{width:100%;height:100%;overflow:visible}
+.fd-bubble{margin-top:6px;background:#fff;border:3px solid #0f3d3a;border-radius:20px;padding:8px 18px;font-weight:700;box-shadow:0 4px 0 #0f3d3a}
+#fdIntro .logo{margin-top:14px;font-family:Fraunces,Georgia,serif;font-weight:700;font-size:clamp(2.6rem,9vw,4.8rem);line-height:1;color:#0f766e;text-shadow:0 4px 0 #fff}
+#fdIntro .btn{margin-top:22px;padding:14px 40px;border-radius:999px;border:3px solid #0f3d3a;font:800 1.05rem 'Plus Jakarta Sans',sans-serif;color:#0f3d3a;background:#fcd34d;box-shadow:0 5px 0 #0f3d3a;cursor:pointer}
+#fdIntro .btn:active{transform:translateY(4px);box-shadow:0 1px 0 #0f3d3a}
+body.fd-lock{overflow:hidden}
+.m-bob{animation:mBob 1.2s ease-in-out infinite;transform-box:view-box;transform-origin:100px 200px}
+.m-wave{animation:mWave 1.1s ease-in-out infinite;transform-box:view-box;transform-origin:52px 128px}
+.m-eyes{animation:mBlink 4s infinite;transform-box:fill-box;transform-origin:center}
+.m-jump{animation:mJump 6s ease-in-out infinite;transform-box:view-box;transform-origin:100px 200px}
+@keyframes mBob{50%{transform:translateY(-6px)}}
+@keyframes mWave{50%{transform:rotate(-26deg)}}
+@keyframes mBlink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@keyframes mJump{0%,54%,72%,100%{transform:translateY(0)}60%{transform:translateY(-22px)}66%{transform:translateY(0)}}
+</style>
+<link rel="stylesheet" href="./findora-polish.css">
+</head>
+<body class="antialiased min-h-screen flex flex-col pb-20 lg:pb-0 font-sans">
 
-Pemakaian:  python patch_findora.py index.html
-Backup otomatis: index.html.bak
-"""
-import re
-import shutil
-import sys
+<div id="fdIntro" role="dialog" aria-label="Selamat datang di Findora">
+  <div class="box">
+    <div id="fdMascotBig"></div>
+    <div class="fd-bubble">Halo! Aku Polisi Fino. Ada barang hilang? Yuk cari!</div>
+    <div class="logo">Findora</div>
+    <p class="mt-2 font-semibold">Temukan barangmu. Urus dokumenmu.</p>
+    <button class="btn" id="fdEnter" type="button">Masuk →</button>
+  </div>
+</div>
 
-path = sys.argv[1] if len(sys.argv) > 1 else "index.html"
-shutil.copyfile(path, path + ".bak")
-html = open(path, encoding="utf-8").read()
-warn = []
+<header class="fd-header sticky top-0 z-30 backdrop-blur-md">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+    <button type="button" onclick="switchMenu('home')" class="flex items-center gap-3 text-left">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 text-white flex items-center justify-center font-extrabold text-sm">Fd</div>
+      <div>
+        <span class="fd-text-primary text-lg font-extrabold tracking-tight block leading-none">Findora</span>
+        <span class="fd-text-muted hidden sm:block text-[11px] font-medium">Pusat Laporan Barang & Bantuan Dokumen</span>
+      </div>
+    </button>
+    <div class="flex items-center gap-2">
+      <button type="button" onclick="switchMenu('tracker')" class="fd-btn-secondary inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold">🎫 <span class="hidden md:inline">Tiket Saya</span> <span id="headerTicketCount" class="fd-badge-accent px-1.5 rounded-md text-[10px] font-extrabold">0</span></button>
+      <button type="button" onclick="toggleTheme()" aria-label="Ganti mode" class="fd-btn-secondary rounded-xl px-3 py-1.5 text-xs font-semibold"><span id="themeIcon">🌙</span> <span id="themeLabel" class="hidden sm:inline">Dark</span></button>
+      <button type="button" onclick="switchMenu('matching')" class="fd-btn-primary hidden sm:inline-flex font-semibold text-sm px-4 py-2 rounded-xl">+ Lapor Barang</button>
+    </div>
+  </div>
+</header>
 
+<nav class="fd-header lg:hidden fixed bottom-0 inset-x-0 z-40 backdrop-blur-md border-t pb-safe">
+  <div id="mobNav" class="grid grid-cols-5 h-16 max-w-lg mx-auto px-1"></div>
+</nav>
+<div id="moreBackdrop" onclick="closeMore()" class="lg:hidden hidden fixed inset-0 bg-slate-950/60 z-40"></div>
+<div id="moreSheet" class="fd-surface lg:hidden hidden fixed bottom-16 inset-x-0 z-50 rounded-t-3xl p-5 pb-safe max-h-[78vh] overflow-y-auto">
+  <div class="w-10 h-1 bg-slate-400/40 rounded-full mx-auto mb-4"></div>
+  <div id="moreList" class="grid gap-2"></div>
+</div>
 
-def sub(pattern, repl, label, flags=re.S):
-    global html
-    html, n = re.subn(pattern, lambda m: repl, html, flags=flags)
-    if n == 0:
-        warn.append(label)
+<div class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
+  <div class="flex flex-col lg:flex-row gap-7 items-start">
+    <aside class="hidden lg:block w-64 shrink-0 sticky top-24">
+      <div class="fd-surface rounded-2xl p-3">
+        <div class="fd-text-muted px-3 pt-1 pb-2 text-[10px] font-extrabold uppercase tracking-widest">Navigasi Layanan</div>
+        <nav id="sideNav" class="space-y-1"></nav>
+      </div>
+    </aside>
 
+    <main class="flex-1 min-w-0 w-full">
 
-def rep(old, new, label):
-    global html
-    if old not in html:
-        warn.append(label)
-        return
-    html = html.replace(old, new)
-
-
-# ---------------------------------------------------------------- HAPUS KONSULTASI
-sub(r'\s*<button type="button" onclick="switchMenu\(\'consultation\'\)" data-menu="consultation".*?</button>', "", "nav sidebar")
-sub(r'\s*<!-- Law Firm Card in Sidebar -->.*?(?=\s*</aside>)', "", "kartu law firm sidebar")
-sub(r'\s*<button type="button" onclick="switchMenu\(\'consultation\'\)" class="fd-tile-interactive w-full.*?</button>', "", "tile menu mobile")
-sub(r'\s*<button type="button" onclick="switchMenu\(\'consultation\'\)" class="fd-btn-secondary[^>]*data-i18n="hero_cta_law">.*?</button>', "", "tombol hero")
-sub(r'\s*<button type="button" onclick="switchMenu\(\'consultation\'\)" class="fd-card-interactive group text-left rounded-2xl p-4">.*?</button>', "", "kartu statistik mitra hukum")
-sub(r'\s*<button type="button" onclick="switchMenu\(\'consultation\'\)" class="fd-card-interactive text-left group rounded-2xl p-5.*?</button>', "", "kartu bento konsultasi")
-sub(r'\s*<section id="view-consultation".*?</section>', "", "section konsultasi")
-sub(r'\s*<button type="button" onclick="switchMenu\(\'consultation\'\)" class="fd-btn-soft[^>]*>.*?</button>', "", "tombol tracker")
-sub(r'\s*<div class="pt-2">\s*<button type="button" onclick="switchMenu\(\'consultation\'\)" class="fd-btn-primary.*?</button>\s*</div>', "", "CTA regulasi")
-sub(r'\s*<details[^>]*>(?:(?!</details>).)*data-i18n="faq_q3".*?</details>', "", "FAQ konsultasi")
-sub(r'\s*<div data-i18n="ft_proto">.*?</div>', "", "footer mitra hukum")
-
-rep("lg:grid-cols-4 gap-3.5", "sm:grid-cols-3 gap-3.5", "grid statistik")
-rep("'cctv', 'consultation', ", "'cctv', ", "daftar menu more")
-
-# teks yang menyebut konsultasi hukum
-rep("ajukan peninjauan CCTV kota, hingga jadwalkan konsultasi hukum dalam satu ruang kerja",
-    "akses CCTV publik online gratis, hingga urus dokumen hilang dalam satu ruang kerja", "hero_p id")
-rep("request city CCTV reviews, or schedule legal consultations in one workspace",
-    "open free public CCTV, and handle lost documents in one workspace", "hero_p en")
-rep("atau lanjutkan dengan bantuan dokumen & konsultasi hukum.", "atau lanjutkan dengan bantuan dokumen.", "st3 id")
-rep("or proceed with document and legal consultation assistance.", "or proceed with document assistance.", "st3 en")
-
-# ---------------------------------------------------------------- UBAH CCTV: teks menu
-rep("Permohonan Peninjauan CCTV", "CCTV Online Gratis", "qc3_t id")
-rep("Buat dan unduh draf surat permohonan resmi peninjauan rekaman CCTV ruang publik untuk pengelola.",
-    "Buka CCTV publik gratis dari pemerintah kota & jalan tol, bisa diakses kapan saja.", "qc3_d id")
-rep("Permohonan CCTV", "CCTV Online Gratis", "m_cctv id")
-rep("Draf surat peninjauan CCTV ruang publik", "Akses CCTV publik online gratis", "mb_cctv_sub id")
-rep("Catat Titik Terakhir & Ajukan CCTV", "Catat Titik Terakhir & Cek CCTV", "hp_s3_t id")
-rep("Segera buat draf permohonan CCTV sebelum rekaman tertimpa otomatis.",
-    "Buka CCTV online di menu CCTV untuk melihat kondisi lokasi, dan segera lapor ke polisi sebelum rekaman tertimpa otomatis.", "hp_s3_d id")
-
-# ---------------------------------------------------------------- UBAH CCTV: section baru
-LINKS = [
-    ("Jakarta", "Jakarta Smart City - Peta CCTV", "Ratusan titik CCTV lalu lintas & ruang publik DKI Jakarta.", "https://smartcity.jakarta.go.id/maps/"),
-    ("Jakarta & sekitar", "Molecool Live CCTV", "Live CCTV HD gratis di Jakarta dan sekitarnya.", "https://www.molecool.id/live-cctv"),
-    ("Bandung", "Pelindung Kota Bandung", "Pemantauan lalu lintas Kota Bandung, ratusan kamera.", "https://pelindung.bandung.go.id"),
-    ("Jalan Tol", "BPJT - CCTV Jalan Tol", "Pantau kondisi ruas jalan tol dari Kementerian PU.", "https://bpjt.pu.go.id/cctv/"),
-    ("Yogyakarta", "CCTV Kota Yogyakarta", "Cari tautan resmi CCTV Jogja (MAM Jogjaprov / Pemkot).", "https://www.google.com/search?q=CCTV+Jogja+online+live+mam+jogjaprov"),
-    ("Semarang", "Pantau Semar", "Cari tautan resmi CCTV online Kota Semarang.", "https://www.google.com/search?q=Pantau+Semar+CCTV+Semarang+online"),
-    ("Surabaya", "SITS CCTV Surabaya", "Cari tautan resmi CCTV online Kota Surabaya.", "https://www.google.com/search?q=CCTV+online+Surabaya+SITS+live"),
-]
-cards = "\n".join(
-    f'''              <a href="{u}" target="_blank" rel="noopener noreferrer" class="fd-card-interactive group rounded-2xl p-5 flex flex-col justify-between gap-3">
-                <div>
-                  <span class="fd-badge-accent text-[10px] font-bold px-2.5 py-0.5 rounded-full">{tag}</span>
-                  <h3 class="fd-text-primary text-sm font-extrabold mt-2.5">{t}</h3>
-                  <p class="fd-text-muted text-xs leading-relaxed mt-1.5">{d}</p>
+      <!-- RINGKASAN -->
+      <section id="view-home" class="view-section active space-y-6">
+        <div class="fd-surface rounded-3xl p-6 sm:p-8 lg:p-10">
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-8 items-center">
+            <div class="xl:col-span-7 space-y-5">
+              <div class="fd-badge-accent inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold"><span class="w-2 h-2 rounded-full bg-brand-500"></span>Platform Pelaporan & Pemulihan Barang Terpadu</div>
+              <h1 class="fd-text-primary text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight leading-[1.15]">Kehilangan barang atau dokumen penting?
+                <span class="block font-serif italic font-semibold text-transparent bg-clip-text bg-gradient-to-r from-teal-500 to-sky-500 mt-1">Telusuri & pulihkan dengan terarah.</span></h1>
+              <p class="fd-text-secondary text-sm sm:text-[15px] leading-relaxed max-w-2xl">Cocokkan ciri barang dengan papan laporan temuan publik, susun draf surat kehilangan kepolisian, dan buka CCTV publik online gratis kapan saja dalam satu ruang kerja.</p>
+              <form onsubmit="heroSearch(event)" class="fd-surface-muted flex flex-col sm:flex-row gap-2 max-w-xl p-1.5 rounded-2xl">
+                <input id="heroSearchInput" type="text" placeholder="Ketik barang hilang (misal: dompet hitam, kunci motor)..." class="fd-text-primary flex-1 bg-transparent border-0 text-sm px-3 py-2 outline-none">
+                <button type="submit" class="fd-btn-accent font-bold text-sm px-5 py-2.5 rounded-xl">Cari di Papan</button>
+              </form>
+              <div class="flex flex-wrap gap-2.5">
+                <button type="button" onclick="switchMenu('matching')" class="fd-btn-primary font-semibold text-sm px-4 py-2.5 rounded-xl">Buat Laporan Baru</button>
+                <button type="button" onclick="switchMenu('documents')" class="fd-btn-secondary font-semibold text-sm px-4 py-2.5 rounded-xl">Urus KTP / SIM Hilang</button>
+                <button type="button" onclick="switchMenu('cctv')" class="fd-btn-secondary font-semibold text-sm px-4 py-2.5 rounded-xl">CCTV Online</button>
+              </div>
+            </div>
+            <div class="xl:col-span-5">
+              <div class="fd-surface-muted rounded-2xl p-5 space-y-3">
+                <div class="fd-border flex items-center justify-between border-b pb-3">
+                  <span class="fd-text-primary text-xs font-extrabold">🟢 Aktivitas Laporan Terbaru</span>
+                  <button type="button" onclick="switchMenu('board')" class="fd-accent-text text-[11px] font-bold hover:underline">Semua →</button>
                 </div>
-                <span class="fd-accent-text text-xs font-bold group-hover:translate-x-0.5 transition">Buka CCTV ↗</span>
-              </a>'''
-    for tag, t, d, u in LINKS
-)
-
-CCTV_SECTION = f'''
-        <section id="view-cctv" class="view-section space-y-6">
-          <div class="fd-surface rounded-3xl p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <span class="text-[11px] font-extrabold uppercase tracking-wider text-cyan-500">Live Public CCTV</span>
-              <h2 class="fd-text-primary text-xl sm:text-2xl font-extrabold mt-0.5" data-i18n="cv_h2">CCTV Online Gratis Indonesia</h2>
-              <p class="fd-text-secondary text-sm mt-1 max-w-2xl" data-i18n="cv_p">
-                Langsung buka situs CCTV publik gratis milik pemerintah dan penyedia layanan. Bisa diakses kapan saja tanpa surat permohonan.
-              </p>
+                <div id="heroFeed" class="space-y-2.5"></div>
+              </div>
             </div>
-            <span class="fd-badge-accent self-start sm:self-center rounded-full px-3.5 py-1 text-xs font-bold shrink-0" data-i18n="cv_pill">Akses Kapan Saja</span>
           </div>
+          <div class="fd-border mt-8 pt-6 border-t">
+            <div class="fd-text-muted text-[11px] font-extrabold uppercase tracking-wider mb-3">Telusuri Berdasarkan Kategori</div>
+            <div id="catQuick" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5"></div>
+          </div>
+        </div>
 
-          <div class="fd-surface rounded-3xl p-6 sm:p-7">
-            <label for="cctvCityInput" class="fd-text-primary block text-sm font-extrabold mb-1" data-i18n="cv_search_l">Cari CCTV di kota lain</label>
-            <p class="fd-text-muted text-xs mb-3" data-i18n="cv_search_p">Ketik nama kota, lalu tombol di samping akan membuka pencarian CCTV online kota tersebut.</p>
-            <form onsubmit="openCityCctv(event)" class="flex flex-col sm:flex-row gap-2">
-              <input id="cctvCityInput" type="text" placeholder="Contoh: Sleman, Medan, Makassar" class="fd-input flex-1 rounded-xl px-3.5 py-2.5 text-sm">
-              <button type="submit" class="fd-btn-accent font-bold text-sm px-5 py-2.5 rounded-xl shrink-0" data-i18n="cv_search_btn">Cari CCTV ↗</button>
+        <section class="fd-welcome-panel" aria-label="Selamat datang di Findora">
+          <div class="fd-welcome-visual">
+            <div class="fd-welcome-orbit fd-orbit-one"></div><div class="fd-welcome-orbit fd-orbit-two"></div>
+            <span class="fd-welcome-spark fd-spark-one">✦</span><span class="fd-welcome-spark fd-spark-two">✧</span>
+            <div id="fdDashMascot" class="fd-dashboard-mascot" aria-hidden="true"></div>
+            <div class="fd-welcome-caption"><span class="fd-live-dot"></span> Fino siap membantu</div>
+          </div>
+          <div class="fd-welcome-copy">
+            <span class="fd-welcome-kicker">SELAMAT DATANG DI FINDORA</span>
+            <h2>Setiap kehilangan punya <span>jalan untuk ditemukan.</span></h2>
+            <p class="fd-welcome-quote">“Jangan berhenti berharap. Mulai dari satu langkah kecil, karena solusi selalu dimulai dari keberanian untuk mencari.”</p>
+            <div class="fd-welcome-author">— Fino, teman perjalananmu</div>
+            <div class="fd-priority-actions">
+              <button type="button" onclick="switchMenu('board')" class="fd-priority-btn"><span class="fd-priority-icon">⌕</span><span><b>Papan Laporan</b><small>Telusuri barang temuan</small></span><i>↗</i></button>
+              <button type="button" onclick="switchMenu('matching')" class="fd-priority-btn"><span class="fd-priority-icon">＋</span><span><b>Buat Laporan</b><small>Laporkan kehilangan</small></span><i>↗</i></button>
+              <button type="button" onclick="switchMenu('documents')" class="fd-priority-btn"><span class="fd-priority-icon">▤</span><span><b>Urus Dokumen</b><small>Bantuan KTP dan SIM</small></span><i>↗</i></button>
+              <button type="button" onclick="switchMenu('cctv')" class="fd-priority-btn"><span class="fd-priority-icon">◉</span><span><b>CCTV Online</b><small>Pantau gratis kapan saja</small></span><i>↗</i></button>
+            </div>
+          </div>
+        </section>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <button type="button" onclick="switchMenu('board')" class="fd-card-interactive text-left rounded-2xl p-4"><div class="fd-text-muted text-xs font-semibold">Laporan Aktif</div><div class="fd-text-primary text-2xl font-extrabold mt-1" id="statBoard">0</div><div class="fd-accent-text text-[11px] font-semibold mt-1">Lihat Papan Publik →</div></button>
+          <button type="button" onclick="switchMenu('tracker')" class="fd-card-interactive text-left rounded-2xl p-4"><div class="fd-text-muted text-xs font-semibold">Tiket & Riwayat</div><div class="fd-text-primary text-2xl font-extrabold mt-1" id="statTicket">0</div><div class="text-[11px] text-sky-500 font-semibold mt-1">Pantau Aktivitas →</div></button>
+          <button type="button" onclick="switchMenu('help')" class="fd-card-interactive text-left rounded-2xl p-4"><div class="fd-text-muted text-xs font-semibold">Kontak Darurat</div><div class="fd-text-primary text-xl font-extrabold mt-1.5">110 · 1500537</div><div class="text-[11px] text-rose-500 font-semibold mt-1">Panduan Darurat →</div></button>
+        </div>
+
+        <div class="fd-surface rounded-3xl p-6 sm:p-7">
+          <span class="fd-accent-text text-[11px] font-extrabold uppercase tracking-wider">Ekosistem Pemulihan</span>
+          <h2 class="fd-text-primary text-xl font-extrabold mt-0.5 mb-5">Layanan & Modul Terintegrasi</h2>
+          <div id="serviceGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+
+        <div class="fd-surface rounded-3xl p-6 sm:p-7">
+          <div class="fd-text-muted text-xs font-extrabold uppercase tracking-wider mb-4">Alur Penanganan Laporan</div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="fd-surface-muted rounded-2xl p-5"><div class="w-8 h-8 rounded-xl bg-slate-900 text-white font-extrabold text-xs flex items-center justify-center mb-3">01</div><div class="fd-text-primary text-sm font-bold">Input Foto & Ciri Barang</div><p class="fd-text-muted text-xs leading-relaxed mt-1.5">Masukkan kategori, warna, lokasi kejadian, dan foto pendukung tanpa membuka data sensitif.</p></div>
+            <div class="fd-surface-muted rounded-2xl p-5"><div class="w-8 h-8 rounded-xl bg-brand-600 text-white font-extrabold text-xs flex items-center justify-center mb-3">02</div><div class="fd-text-primary text-sm font-bold">Pencocokan Laporan Temuan</div><p class="fd-text-muted text-xs leading-relaxed mt-1.5">Sistem menyaring laporan barang ditemukan berdasarkan kemiripan ciri, warna, dan lokasi.</p></div>
+            <div class="fd-surface-muted rounded-2xl p-5"><div class="w-8 h-8 rounded-xl bg-sky-600 text-white font-extrabold text-xs flex items-center justify-center mb-3">03</div><div class="fd-text-primary text-sm font-bold">Verifikasi & Pendampingan</div><p class="fd-text-muted text-xs leading-relaxed mt-1.5">Buktikan kepemilikan lewat kode klaim rahasia atau lanjutkan dengan bantuan dokumen.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAPAN LAPORAN -->
+      <section id="view-board" class="view-section space-y-6">
+        <div class="fd-surface rounded-3xl p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span class="fd-accent-text text-[11px] font-extrabold uppercase tracking-wider">Live Recovery Board</span>
+            <h2 class="fd-text-primary text-xl sm:text-2xl font-extrabold mt-0.5">Papan Laporan Publik (Hilang & Temuan)</h2>
+            <p class="fd-text-secondary text-sm mt-1 max-w-2xl">Daftar laporan barang hilang dan temuan terbaru. Gunakan filter atau ajukan klaim verifikasi kepemilikan.</p>
+          </div>
+          <button type="button" onclick="switchMenu('matching')" class="fd-btn-accent self-start font-bold text-xs px-4 py-3 rounded-xl shrink-0">+ Buat Laporan Baru</button>
+        </div>
+        <div class="fd-surface rounded-3xl p-5 sm:p-6 space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+            <input id="boardSearch" oninput="renderBoard()" placeholder="Cari nama barang, warna, atau lokasi..." class="fd-input md:col-span-6 rounded-xl px-4 py-2.5 text-sm">
+            <select id="boardStatus" onchange="renderBoard()" class="fd-input md:col-span-3 rounded-xl px-3.5 py-2.5 text-sm"><option value="all">Semua Status</option><option value="found">Barang Ditemukan</option><option value="lost">Barang Hilang</option></select>
+            <select id="boardCat" onchange="renderBoard()" class="fd-input md:col-span-3 rounded-xl px-3.5 py-2.5 text-sm"><option value="all">Semua Kategori</option></select>
+          </div>
+          <div class="flex items-center justify-between text-xs fd-text-muted"><span id="boardCount" class="font-medium"></span><button type="button" onclick="resetBoard()" class="fd-accent-text hover:underline font-bold">Reset Filter</button></div>
+          <div id="boardGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+      </section>
+
+      <!-- CARI & LAPOR -->
+      <section id="view-matching" class="view-section space-y-6">
+        <div class="fd-surface rounded-3xl p-6 sm:p-8">
+          <span class="fd-accent-text text-[11px] font-extrabold uppercase tracking-wider">Smart Matching</span>
+          <h2 class="fd-text-primary text-xl sm:text-2xl font-extrabold mt-0.5">Pencarian & Pelaporan Barang</h2>
+          <p class="fd-text-secondary text-sm mt-1 mb-6">Lengkapi rincian barang yang hilang atau ditemukan. Laporan otomatis tercatat di Papan Laporan & Riwayat Anda.</p>
+          <div class="fd-tab-group inline-flex gap-1 p-1.5 rounded-xl mb-6">
+            <button type="button" class="fd-tab-btn is-active px-4 py-2 rounded-lg text-sm font-bold" id="lostTab" onclick="setMode('lost')">Barang saya hilang</button>
+            <button type="button" class="fd-tab-btn px-4 py-2 rounded-lg text-sm font-bold" id="foundTab" onclick="setMode('found')">Saya menemukan barang</button>
+          </div>
+          <form id="matchForm" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <label class="fd-tile-interactive md:col-span-2 block border-2 border-dashed rounded-2xl p-5 text-center cursor-pointer" for="photo">
+              <span class="fd-text-primary text-sm font-extrabold block">+ Unggah foto barang</span><small class="fd-text-muted text-xs">JPG, PNG, atau WEBP (opsional)</small>
+              <input id="photo" type="file" accept="image/*" class="hidden">
+              <img id="preview" class="max-h-40 object-contain rounded-xl mx-auto mt-3 hidden" alt="Pratinjau">
+            </label>
+            <div><label class="fd-text-secondary block text-xs font-bold mb-1.5">Nama barang *</label><input id="itemName" required placeholder="Contoh: dompet kulit, kunci motor" class="fd-input w-full rounded-xl px-3.5 py-2.5 text-sm"></div>
+            <div><label class="fd-text-secondary block text-xs font-bold mb-1.5">Kategori *</label><select id="category" required class="fd-input w-full rounded-xl px-3.5 py-2.5 text-sm"><option value="">Pilih kategori</option></select></div>
+            <div><label class="fd-text-secondary block text-xs font-bold mb-1.5">Warna dominan</label><input id="color" placeholder="Contoh: hitam, biru dongker" class="fd-input w-full rounded-xl px-3.5 py-2.5 text-sm"></div>
+            <div><label class="fd-text-secondary block text-xs font-bold mb-1.5">Tanggal kejadian</label><input id="date" type="date" class="fd-input w-full rounded-xl px-3.5 py-2.5 text-sm"></div>
+            <div class="md:col-span-2"><label class="fd-text-secondary block text-xs font-bold mb-1.5">Ciri-ciri / deskripsi</label><textarea id="description" rows="3" placeholder="Tuliskan ciri fisik. Simpan 1-2 ciri rahasia untuk verifikasi klaim." class="fd-input w-full rounded-xl px-3.5 py-2.5 text-sm"></textarea></div>
+            <div><label class="fd-text-secondary block text-xs font-bold mb-1.5">Lokasi kejadian *</label><input id="location" required placeholder="Contoh: Perpustakaan kampus, Jl. Gejayan" class="fd-input w-full rounded-xl px-3.5 py-2.5 text-sm"></div>
+            <div><label class="fd-text-secondary block text-xs font-bold mb-1.5">Nomor polisi (kendaraan)</label><input id="plate" placeholder="Contoh: AB 1234 XX" class="fd-input w-full rounded-xl px-3.5 py-2.5 text-sm"></div>
+            <div class="md:col-span-2 fd-border pt-4 border-t flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <p class="fd-text-muted text-xs max-w-lg leading-relaxed">Dengan melanjutkan, Anda menyetujui pemrosesan data laporan untuk pencocokan. Jangan mengunggah foto KTP, nomor rekening, atau data sensitif lain.</p>
+              <button class="fd-btn-accent font-bold text-sm px-6 py-3 rounded-xl shrink-0" type="submit" id="submitBtn">Telusuri & Simpan Laporan</button>
+            </div>
+          </form>
+          <div class="fd-border mt-8 pt-6 border-t hidden" id="results">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div><h3 id="resultTitle" class="fd-text-primary text-base font-extrabold"></h3><p class="fd-text-muted text-xs mt-0.5">Laporan Anda juga ditambahkan ke Papan Laporan & Riwayat.</p></div>
+              <div class="flex items-center gap-2"><span class="fd-badge-accent rounded-lg text-xs font-extrabold px-2.5 py-1" id="resultCount"></span><button type="button" onclick="switchMenu('board')" class="fd-btn-soft text-xs font-bold px-3.5 py-1.5 rounded-lg">Lihat di Papan →</button></div>
+            </div>
+            <div id="resultContent" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+            <p class="fd-text-muted text-xs mt-4">Skor kemiripan bersifat indikatif. Verifikasi ciri khusus sebelum pengembalian barang.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- DOKUMEN -->
+      <section id="view-documents" class="view-section space-y-6">
+        <div class="fd-surface rounded-3xl p-6 sm:p-7">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-500">Document Recovery</span>
+          <h2 class="fd-text-primary text-xl sm:text-2xl font-extrabold mt-0.5">Pengurusan Dokumen Hilang (KTP / SIM)</h2>
+          <p class="fd-text-secondary text-sm mt-1 max-w-2xl">Simak syarat surat kehilangan di kantor polisi, siapkan draf keterangan, dan cek lokasi pengurusan cetak ulang.</p>
+        </div>
+        <div class="fd-surface rounded-3xl p-5 sm:p-7">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div><h3 class="fd-text-primary text-base sm:text-lg font-extrabold">Video Panduan Syarat Membuat Surat Kehilangan di Kantor Polisi</h3><p class="fd-text-muted text-xs sm:text-sm mt-0.5">Berkas dan prosedur pengurusan STPLK di Polsek/Polres.</p></div>
+            <a href="https://youtu.be/21w9yBRA-4s?si=7FlOkREXyOio--6w" target="_blank" rel="noopener noreferrer" class="fd-btn-soft self-start text-xs font-bold px-3.5 py-2 rounded-xl shrink-0">Buka di YouTube ↗</a>
+          </div>
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+            <div class="fd-border xl:col-span-8 w-full rounded-2xl overflow-hidden bg-slate-950 border" style="aspect-ratio:16/9">
+              <iframe class="w-full h-full block" src="https://www.youtube.com/embed/21w9yBRA-4s?rel=0" title="Video Panduan Surat Kehilangan" frameborder="0" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+            </div>
+            <div class="fd-surface-muted xl:col-span-4 rounded-2xl p-5 space-y-3">
+              <div class="fd-accent-text text-xs font-extrabold uppercase tracking-wider">Berkas Umum di Polsek / Polres</div>
+              <ul class="fd-text-secondary space-y-2 text-xs leading-relaxed">
+                <li><b>1. Identitas Pelapor:</b> fotokopi KTP/KK atau tanda pengenal lain.</li>
+                <li><b>2. Data Dokumen Hilang:</b> fotokopi dokumen (bila ada) atau nomor serinya.</li>
+                <li><b>3. Surat Pengantar (opsional):</b> dari bank/kampus/instansi penerbit.</li>
+                <li><b>4. Kronologi Kejadian:</b> waktu, lokasi, dan penyebab kehilangan.</li>
+              </ul>
+              <div class="fd-border fd-accent-text pt-2.5 border-t text-[11px] font-semibold">Penerbitan surat kehilangan di kepolisian gratis.</div>
+            </div>
+          </div>
+        </div>
+        <div class="fd-surface rounded-3xl p-6 sm:p-7">
+          <div class="fd-tab-group inline-flex flex-wrap gap-1 p-1.5 rounded-xl mb-6">
+            <button type="button" class="svc-tab fd-tab-btn is-active px-4 py-2 rounded-lg text-sm font-bold" data-pane="p1" onclick="svc(this)">1. Draf Surat Kehilangan</button>
+            <button type="button" class="svc-tab fd-tab-btn px-4 py-2 rounded-lg text-sm font-bold" data-pane="p2" onclick="svc(this)">2. Checklist Cetak Ulang</button>
+            <button type="button" class="svc-tab fd-tab-btn px-4 py-2 rounded-lg text-sm font-bold" data-pane="p3" onclick="svc(this)">3. Lokasi Instansi</button>
+          </div>
+          <div class="svc-pane block" id="p1">
+            <form id="lossForm" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div><label class="fd-text-secondary block text-xs font-bold mb-1.5">Jenis dokumen</label><select id="lType" class="fd-input w-full rounded-xl px-3.5 py-2.5 text-sm"><option>KTP</option><option>SIM</option><option>Dokumen lain</option></select></div>
+              <div><label class="fd-text-secondary block text-xs font-bold mb-1.5">Nama pelapor</label><input id="lName" required placeholder="Nama sesuai identitas" class="fd-input w-full rounded-xl px-3.5 py-2.5 text-sm"></div>
+              <div><label class="fd-text-secondary block text-xs font-bold mb-1.5">Perkiraan tanggal hilang</label><input id="lDate" type="date" required class="fd-input w-full rounded-xl px-3.5 py-2.5 text-sm"></div>
+              <div><label class="fd-text-secondary block text-xs font-bold mb-1.5">Perkiraan tempat hilang</label><input id="lPlace" required placeholder="Contoh: Jl. Ringroad Timur, Banguntapan" class="fd-input w-full rounded-xl px-3.5 py-2.5 text-sm"></div>
+              <div class="md:col-span-2"><label class="fd-text-secondary block text-xs font-bold mb-1.5">Kronologi singkat</label><textarea id="lStory" rows="3" required placeholder="Tuliskan kronologi singkat kehilangan dokumen..." class="fd-input w-full rounded-xl px-3.5 py-2.5 text-sm"></textarea></div>
+              <div class="md:col-span-2"><button class="fd-btn-primary font-bold text-sm px-5 py-2.5 rounded-xl" type="submit">Susun Draf Keterangan</button></div>
             </form>
-          </div>
-
-          <div class="fd-surface rounded-3xl p-6 sm:p-7">
-            <h3 class="fd-text-primary text-base font-extrabold mb-4" data-i18n="cv_list_t">Daftar CCTV Publik Gratis</h3>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-{cards}
+            <div class="fd-surface-muted fd-text-primary hidden mt-4 rounded-2xl p-4 text-sm leading-relaxed whitespace-pre-wrap" id="lossOut"></div>
+            <div class="hidden mt-3 flex flex-wrap gap-2" id="lossActions">
+              <button type="button" class="fd-btn-secondary px-3.5 py-2 rounded-xl text-xs font-bold" onclick="copyText('lossOut')">Salin draf</button>
+              <button type="button" class="fd-btn-accent px-3.5 py-2 rounded-xl text-xs font-bold" onclick="downloadDraft('lossOut','Draf_Surat_Kehilangan_Findora.txt')">Unduh Draf (.txt)</button>
             </div>
-            <p class="fd-text-muted text-[11px] mt-5 leading-relaxed" data-i18n="cv_note">
-              Catatan: situs eksternal dikelola pihak masing-masing, sehingga alamat dan ketersediaan kamera bisa berubah sewaktu-waktu.
-            </p>
+            <div class="fd-surface-muted fd-text-muted mt-4 rounded-xl p-3.5 text-xs leading-relaxed">Draf ini membantu Anda menyampaikan keterangan kepada petugas. Hindari menulis NIK atau nomor SIM lengkap di formulir daring ini.</div>
           </div>
-        </section>'''
+          <div class="svc-pane hidden" id="p2">
+            <form id="reprintForm" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div><label class="fd-text-secondary block text-xs font-bold mb-1.5">Dokumen yang dicetak ulang</label><select id="rType" class="fd-input w-full rounded-xl px-3.5 py-2.5 text-sm"><option value="KTP">KTP (kehilangan)</option><option value="SIM">SIM (kehilangan)</option></select></div>
+              <div><label class="fd-text-secondary block text-xs font-bold mb-1.5">Nama pelapor</label><input id="rName" required placeholder="Nama lengkap" class="fd-input w-full rounded-xl px-3.5 py-2.5 text-sm"></div>
+              <div><label class="fd-text-secondary block text-xs font-bold mb-1.5">Kota/Kabupaten domisili</label><input id="rCity" required placeholder="Contoh: Bantul / Yogyakarta" class="fd-input w-full rounded-xl px-3.5 py-2.5 text-sm"></div>
+              <div><label class="fd-text-secondary block text-xs font-bold mb-1.5">Kontak (email/telepon)</label><input id="rContact" required placeholder="Untuk catatan pengingat" class="fd-input w-full rounded-xl px-3.5 py-2.5 text-sm"></div>
+              <div class="md:col-span-2 space-y-2 fd-text-secondary text-xs">
+                <b class="block">Berkas yang sudah disiapkan:</b>
+                <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="rc" value="police"> Surat keterangan kehilangan dari kepolisian</label>
+                <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="rc" value="kk"> Fotokopi Kartu Keluarga / KTP</label>
+                <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="rc" value="photo"> Pas foto (jika diminta)</label>
+                <label class="flex items-start gap-2 cursor-pointer pt-1"><input type="checkbox" required class="mt-0.5"> Saya menyetujui data ini digunakan untuk menyusun daftar kelengkapan berkas.</label>
+              </div>
+              <div class="md:col-span-2"><button class="fd-btn-primary font-bold text-sm px-5 py-2.5 rounded-xl" type="submit">Tampilkan Checklist Berkas</button></div>
+            </form>
+            <div id="reprintOut" class="mt-4"></div>
+          </div>
+          <div class="svc-pane hidden" id="p3">
+            <div class="fd-surface-muted rounded-2xl p-4 mb-4">
+              <label for="cityInput" class="fd-text-primary block text-xs font-bold mb-1">Cari Instansi Terdekat Berdasarkan Kota / Kecamatan</label>
+              <input id="cityInput" oninput="updateMaps()" placeholder="Contoh: Banguntapan Yogyakarta" class="fd-input w-full rounded-xl px-3.5 py-2 text-sm">
+            </div>
+            <div class="space-y-3 fd-text-secondary text-xs">
+              <div class="fd-surface-muted rounded-2xl p-4"><b class="fd-text-primary block text-sm mb-1">Cetak Ulang KTP → Disdukcapil atau MPP</b>Pengurusan KTP hilang di Dinas Dukcapil atau Mal Pelayanan Publik setempat.<div class="flex flex-wrap gap-2 mt-3"><a id="mapDisduk" class="fd-btn-secondary font-bold px-3.5 py-2 rounded-xl" target="_blank" rel="noopener">Cari Disdukcapil ↗</a><a id="mapMpp" class="fd-btn-secondary font-bold px-3.5 py-2 rounded-xl" target="_blank" rel="noopener">Cari MPP ↗</a></div></div>
+              <div class="fd-surface-muted rounded-2xl p-4"><b class="fd-text-primary block text-sm mb-1">Cetak Ulang SIM → Satpas SIM</b>Penerbitan ulang SIM dilayani di Satpas SIM Polresta/Polres sesuai domisili.<div class="mt-3"><a id="mapSatpas" class="fd-btn-secondary inline-block font-bold px-3.5 py-2 rounded-xl" target="_blank" rel="noopener">Cari Satpas SIM ↗</a></div></div>
+              <div class="fd-surface-muted rounded-2xl p-4"><b class="fd-text-primary block text-sm mb-1">Surat Kehilangan → Polsek / Polres</b>Laporkan di SPKT Polsek atau Polres terdekat sebelum mengurus penggantian dokumen.<div class="mt-3"><a id="mapPolsek" class="fd-btn-secondary inline-block font-bold px-3.5 py-2 rounded-xl" target="_blank" rel="noopener">Cari kantor polisi ↗</a></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
 
-sub(r'\s*<section id="view-cctv".*?</section>', CCTV_SECTION, "section cctv")
+      <!-- CCTV ONLINE GRATIS -->
+      <section id="view-cctv" class="view-section space-y-6">
+        <div class="fd-surface rounded-3xl p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-cyan-500">Live Public CCTV</span>
+            <h2 class="fd-text-primary text-xl sm:text-2xl font-extrabold mt-0.5">CCTV Online Gratis Indonesia</h2>
+            <p class="fd-text-secondary text-sm mt-1 max-w-2xl">Langsung buka situs CCTV publik gratis milik pemerintah dan penyedia layanan. Bisa diakses kapan saja tanpa surat permohonan.</p>
+          </div>
+          <span class="fd-badge-accent self-start sm:self-center rounded-full px-3.5 py-1 text-xs font-bold shrink-0">Akses Kapan Saja</span>
+        </div>
+        <div class="fd-surface rounded-3xl p-6 sm:p-7">
+          <label for="cctvCity" class="fd-text-primary block text-sm font-extrabold mb-1">Cari CCTV di kota lain</label>
+          <p class="fd-text-muted text-xs mb-3">Ketik nama kota, lalu tombol di samping membuka pencarian CCTV online kota tersebut.</p>
+          <form onsubmit="openCityCctv(event)" class="flex flex-col sm:flex-row gap-2">
+            <input id="cctvCity" placeholder="Contoh: Sleman, Medan, Makassar" class="fd-input flex-1 rounded-xl px-3.5 py-2.5 text-sm">
+            <button type="submit" class="fd-btn-accent font-bold text-sm px-5 py-2.5 rounded-xl shrink-0">Cari CCTV ↗</button>
+          </form>
+        </div>
+        <div class="fd-surface rounded-3xl p-6 sm:p-7">
+          <h3 class="fd-text-primary text-base font-extrabold mb-4">Daftar CCTV Publik Gratis</h3>
+          <div id="cctvGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+          <p class="fd-text-muted text-[11px] mt-5 leading-relaxed">Catatan: situs eksternal dikelola pihak masing-masing, sehingga alamat dan ketersediaan kamera bisa berubah sewaktu-waktu.</p>
+        </div>
+      </section>
 
-# ---------------------------------------------------------------- JS
-CCTV_JS = '''/* ===== CCTV ONLINE: cari kota lain ===== */
-function openCityCctv(e) {
-  if (e) e.preventDefault();
-  const city = v('cctvCityInput');
-  const q = encodeURIComponent('CCTV online ' + (city || 'Indonesia') + ' live pemerintah');
-  window.open('https://www.google.com/search?q=' + q, '_blank', 'noopener');
+      <!-- RIWAYAT -->
+      <section id="view-tracker" class="view-section space-y-6">
+        <div class="fd-surface rounded-3xl p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span class="fd-accent-text text-[11px] font-extrabold uppercase tracking-wider">Local Activity Archive</span>
+            <h2 class="fd-text-primary text-xl sm:text-2xl font-extrabold mt-0.5">Riwayat Laporan & Tiket Saya</h2>
+            <p class="fd-text-secondary text-sm mt-1 max-w-2xl">Arsip lokal laporan barang dan kode verifikasi klaim yang Anda buat di perangkat ini.</p>
+          </div>
+          <button type="button" onclick="clearHistory()" class="fd-badge-danger self-start text-xs font-bold px-4 py-2.5 rounded-xl shrink-0">Hapus Semua Riwayat</button>
+        </div>
+        <div id="trackerList" class="space-y-3"></div>
+      </section>
+
+      <!-- BANTUAN -->
+      <section id="view-help" class="view-section space-y-6">
+        <div class="fd-surface rounded-3xl p-6 sm:p-7">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-rose-500">Emergency & Support Center</span>
+          <h2 class="fd-text-primary text-xl sm:text-2xl font-extrabold mt-0.5">Pusat Bantuan & Kontak Darurat</h2>
+          <p class="fd-text-secondary text-sm mt-1 max-w-2xl">Nomor layanan darurat resmi, langkah cepat pengamanan akun saat ponsel/dompet hilang, serta FAQ.</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="fd-surface rounded-3xl p-6 flex flex-col justify-between"><div><div class="text-[11px] font-extrabold uppercase tracking-wider text-rose-500">Kepolisian RI (24 Jam)</div><div class="fd-text-primary text-3xl font-extrabold mt-1">110</div><p class="fd-text-muted text-xs mt-2 leading-relaxed">Layanan darurat kepolisian nasional untuk laporan mendesak atau gangguan keamanan.</p></div><a href="tel:110" class="mt-5 text-center bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold py-2.5 px-4 rounded-xl">Hubungi 110</a></div>
+          <div class="fd-surface rounded-3xl p-6 flex flex-col justify-between"><div><div class="fd-accent-text text-[11px] font-extrabold uppercase tracking-wider">Halo Dukcapil Kemendagri</div><div class="fd-text-primary text-3xl font-extrabold mt-1">1500537</div><p class="fd-text-muted text-xs mt-2 leading-relaxed">Informasi resmi penerbitan ulang KTP-el hilang dan verifikasi data kependudukan.</p></div><a href="tel:1500537" class="fd-btn-soft mt-5 text-center text-xs font-bold py-2.5 px-4 rounded-xl">Hubungi 1500537</a></div>
+          <div class="fd-surface rounded-3xl p-6 flex flex-col justify-between"><div><div class="text-[11px] font-extrabold uppercase tracking-wider text-amber-500">OJK & Pemblokiran Rekening</div><div class="fd-text-primary text-3xl font-extrabold mt-1">157</div><p class="fd-text-muted text-xs mt-2 leading-relaxed">Jika dompet atau ponsel hilang, segera hubungi bank penerbit kartu dan nonaktifkan nomor seluler / e-wallet.</p></div><button type="button" onclick="switchMenu('documents')" class="fd-btn-soft mt-5 text-xs font-bold py-2.5 px-4 rounded-xl">Buat Surat Kehilangan →</button></div>
+        </div>
+        <div class="fd-surface rounded-3xl p-6 sm:p-7">
+          <h3 class="fd-text-primary text-base font-extrabold mb-4">Langkah Darurat 1 Jam Pertama Setelah Kehilangan</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs fd-text-secondary">
+            <div class="fd-surface-muted rounded-2xl p-4"><b class="fd-text-primary block mb-1">1. Blokir Kartu ATM & Dompet Digital</b>Gunakan m-banking di perangkat cadangan atau hubungi call center bank untuk membekukan kartu.</div>
+            <div class="fd-surface-muted rounded-2xl p-4"><b class="fd-text-primary block mb-1">2. Lacak & Kunci Perangkat Ponsel</b>Gunakan Google Find My Device atau Apple Find My untuk mengunci layar dan mengamankan akun email utama.</div>
+            <div class="fd-surface-muted rounded-2xl p-4"><b class="fd-text-primary block mb-1">3. Catat Titik Terakhir & Cek CCTV</b>Buka menu CCTV Online untuk melihat kondisi lokasi, dan segera lapor ke polisi sebelum rekaman tertimpa otomatis.</div>
+            <div class="fd-surface-muted rounded-2xl p-4"><b class="fd-text-primary block mb-1">4. Urus STPLK di Polsek/Polres</b>Siapkan draf surat kehilangan dari Findora agar pencatatan di meja SPKT lebih cepat.</div>
+          </div>
+        </div>
+        <div class="fd-surface rounded-3xl p-6 sm:p-7 space-y-3">
+          <h3 class="fd-text-primary text-base font-extrabold mb-2">Pertanyaan yang Sering Diajukan (FAQ)</h3>
+          <details class="fd-surface-muted rounded-2xl p-4"><summary class="fd-text-primary font-bold text-sm cursor-pointer">Apakah pembuatan surat kehilangan (STPLK) di kantor polisi dikenakan biaya?</summary><p class="fd-text-secondary text-xs leading-relaxed mt-2.5">Tidak. Penerbitan STPLK di SPKT Polsek maupun Polres bersifat gratis (Rp 0).</p></details>
+          <details class="fd-surface-muted rounded-2xl p-4"><summary class="fd-text-primary font-bold text-sm cursor-pointer">Bagaimana membuktikan kepemilikan barang temuan di Findora dengan aman?</summary><p class="fd-text-secondary text-xs leading-relaxed mt-2.5">Gunakan fitur klaim pada rincian laporan. Sebutkan ciri khusus yang tidak tercantum di deskripsi publik (isi dompet, wallpaper layar kunci, goresan spesifik) dan lakukan serah terima di pos keamanan atau kantor polisi.</p></details>
+        </div>
+      </section>
+
+      <!-- REGULASI -->
+      <section id="view-legal" class="view-section space-y-6">
+        <div class="fd-surface rounded-3xl p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-5 space-y-3">
+            <div class="fd-accent-text text-xs font-extrabold uppercase tracking-wider">Acuan Hukum & Perlindungan Data</div>
+            <h2 class="fd-text-primary text-2xl font-extrabold leading-snug">Tanggung jawab hukum dalam pelaporan digital.</h2>
+            <p class="fd-text-secondary text-sm leading-relaxed">Pengelolaan laporan di Findora mengacu pada prinsip perlindungan data pribadi dan ketentuan hukum kebendaan yang berlaku di Indonesia.</p>
+            <p class="fd-text-muted text-xs">Ringkasan ini bersifat edukatif dan bukan pengganti nasihat hukum profesional.</p>
+          </div>
+          <div class="lg:col-span-7 space-y-3">
+            <div class="fd-surface-muted rounded-2xl p-4"><b class="fd-text-primary block text-sm mb-1">UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi</b><span class="fd-text-secondary text-sm leading-relaxed">Pembatasan pengumpulan data pribadi secara proporsional serta kewajiban menjaga kerahasiaan identitas pelapor.</span></div>
+            <div class="fd-surface-muted rounded-2xl p-4"><b class="fd-text-primary block text-sm mb-1">UU Informasi dan Transaksi Elektronik (UU ITE)</b><span class="fd-text-secondary text-sm leading-relaxed">Penggunaan dokumen dan informasi elektronik secara bertanggung jawab serta larangan klaim kepemilikan palsu.</span></div>
+            <div class="fd-surface-muted rounded-2xl p-4"><b class="fd-text-primary block text-sm mb-1">Kitab Undang-Undang Hukum Perdata (KUHPerdata)</b><span class="fd-text-secondary text-sm leading-relaxed">Pengaturan hak milik kebendaan serta kewajiban mengembalikan barang temuan kepada pemilik yang sah melalui verifikasi wajar.</span></div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer class="fd-header border-t py-5 px-4 sm:px-6 lg:px-8 text-xs fd-text-muted mt-auto">
+  <div class="max-w-7xl mx-auto"><b class="fd-text-primary">Findora</b> — Layanan Pencarian Barang & Bantuan Dokumen</div>
+</footer>
+
+<!-- MODAL -->
+<div class="hidden fixed inset-0 bg-slate-950/65 z-50 items-center justify-center p-4 overflow-y-auto" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="fd-surface max-w-md w-full rounded-3xl p-6 relative shadow-2xl my-auto">
+    <button type="button" class="fd-text-muted hover:text-rose-500 absolute right-4 top-4 w-8 h-8 font-bold text-lg" onclick="closeModal()">×</button>
+    <div class="flex items-center gap-2"><span class="fd-text-muted text-[11px] font-extrabold uppercase tracking-wider">Rincian Laporan</span><span id="modalBadge" class="fd-badge-accent text-[10px] font-bold px-2.5 py-0.5 rounded-full"></span></div>
+    <h3 id="modalTitle" class="fd-text-primary text-lg font-extrabold mt-1 mb-2"></h3>
+    <p id="modalText" class="fd-text-secondary text-sm leading-relaxed mb-4"></p>
+    <div class="fd-badge-accent p-4 rounded-2xl text-xs space-y-2.5 mb-3">
+      <div class="fd-text-primary font-extrabold">Ajukan Klaim / Verifikasi Kepemilikan</div>
+      <input id="claimName" placeholder="Nama lengkap / kontak Anda" class="fd-input w-full rounded-xl px-3 py-2 text-xs">
+      <textarea id="claimSecret" rows="2" placeholder="Sebutkan 1–2 ciri rahasia barang (isi dompet, stiker, nomor seri)..." class="fd-input w-full rounded-xl px-3 py-2 text-xs"></textarea>
+      <button type="button" onclick="submitClaim()" class="fd-btn-accent w-full font-bold py-2.5 px-3 rounded-xl">Buat Kode Verifikasi Klaim</button>
+      <div id="claimBox" class="fd-surface fd-text-primary hidden p-3 rounded-xl font-medium"></div>
+    </div>
+    <div class="fd-surface-muted fd-text-secondary p-4 rounded-2xl text-xs space-y-1.5 mb-3">
+      <div class="fd-text-primary font-extrabold">Panduan Aman Sebelum Serah Terima:</div>
+      <div>• Siapkan bukti kepemilikan (foto lama, nota, atau isi spesifik barang).</div>
+      <div>• Sepakati pertemuan di tempat ramai / pos keamanan / kantor polisi.</div>
+      <div>• Jangan transfer uang tebusan sebelum fisik barang diperiksa langsung.</div>
+    </div>
+    <button type="button" class="fd-btn-primary w-full font-bold text-sm py-2.5 rounded-xl" onclick="closeModal()">Tutup</button>
+  </div>
+</div>
+<div class="fixed bottom-20 lg:bottom-5 left-1/2 -translate-x-1/2 bg-slate-900 text-white border border-slate-700 px-4 py-2.5 rounded-xl text-sm font-semibold shadow-lg hidden z-50 w-max max-w-[90vw] text-center" id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id), v=id=>($(id)?.value||'').trim();
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let mode='lost',photoData='',currentMenu='home',activeItem=null,scores={};
+
+/* ===== DATA ===== */
+const CATS=[['Elektronik','Elektronik','💻'],['Dokumen','Dokumen','📄'],['Aksesori','Dompet & Tas','👜'],['Kendaraan','Kunci & STNK','🔑'],['Pakaian','Pakaian','👕'],['Lainnya','Lainnya','📦']];
+const MENUS=[['home','🏠','Ringkasan','Beranda'],['board','📋','Papan Laporan','Papan'],['matching','🔍','Cari & Lapor Barang','Lapor'],['documents','📄','Dokumen (KTP/SIM)','Dokumen'],['cctv','📹','CCTV Online Gratis','CCTV'],['tracker','🎫','Riwayat & Tiket Saya','Riwayat'],['help','🆘','Bantuan & Darurat','Bantuan'],['legal','🛡️','Regulasi & Privasi','Regulasi']];
+const MOBILE_MAIN=['home','board','matching','documents'];
+const CCTV=[
+ ['Jakarta','Jakarta Smart City - Peta CCTV','Ratusan titik CCTV lalu lintas & ruang publik DKI Jakarta.','https://smartcity.jakarta.go.id/maps/'],
+ ['Jakarta & sekitar','Molecool Live CCTV','Live CCTV HD gratis di Jakarta dan sekitarnya.','https://www.molecool.id/live-cctv'],
+ ['Bandung','Pelindung Kota Bandung','Pemantauan lalu lintas Kota Bandung, ratusan kamera.','https://pelindung.bandung.go.id'],
+ ['Jalan Tol','BPJT - CCTV Jalan Tol','Pantau kondisi ruas jalan tol dari Kementerian PU.','https://bpjt.pu.go.id/cctv/'],
+ ['Yogyakarta','CCTV Kota Yogyakarta','Cari tautan resmi CCTV Jogja (MAM Jogjaprov / Pemkot).','https://www.google.com/search?q=CCTV+Jogja+online+live+mam+jogjaprov'],
+ ['Semarang','Pantau Semar','Cari tautan resmi CCTV online Kota Semarang.','https://www.google.com/search?q=Pantau+Semar+CCTV+Semarang+online'],
+ ['Surabaya','SITS CCTV Surabaya','Cari tautan resmi CCTV online Kota Surabaya.','https://www.google.com/search?q=CCTV+online+Surabaya+SITS+live']];
+const SERVICES=[['board','📋','Papan Laporan Publik','Telusuri daftar barang hilang & temuan dengan filter kategori serta klaim terverifikasi.'],['matching','🔍','Pencarian & Pelaporan Barang','Bandingkan laporan kehilangan Anda dengan barang temuan atau daftarkan barang yang Anda temukan.'],['documents','📄','Dokumen Hilang & Video Polisi','Tonton panduan surat kehilangan, susun & unduh draf, dan cek berkas KTP/SIM.'],['cctv','📹','CCTV Online Gratis','Buka CCTV publik gratis dari pemerintah kota & jalan tol, kapan saja.'],['help','🆘','Bantuan & Kontak Darurat','Hotline kepolisian, pemblokiran kartu bank/e-wallet, serta FAQ prosedur.']];
+const DEF=[
+ {id:'RPT-101',status:'found',name:'Dompet kulit hitam',cat:'Aksesori',color:'hitam',location:'Perpustakaan kampus',desc:'Dompet kecil warna hitam dengan resleting dan beberapa kartu identitas mahasiswa.',date:'2026-12-01',photo:''},
+ {id:'RPT-102',status:'found',name:'Dompet hitam',cat:'Aksesori',color:'hitam',location:'Kantin kampus',desc:'Dompet hitam ditemukan di dekat meja makan bagian selatan.',date:'2026-12-02',photo:''},
+ {id:'RPT-103',status:'lost',name:'Tempat kartu abu-abu',cat:'Aksesori',color:'abu-abu',location:'Area parkir kampus',desc:'Tempat kartu kecil, bahan kulit sintetis berisi kartu e-money.',date:'2026-11-30',photo:''},
+ {id:'RPT-104',status:'found',name:'Kunci motor dengan gantungan',cat:'Kendaraan',color:'silver',location:'Parkiran gedung utama',desc:'Satu set kunci motor dengan gantungan kulit kecil warna cokelat.',date:'2026-12-02',photo:''},
+ {id:'RPT-105',status:'found',name:'Botol minum biru',cat:'Lainnya',color:'biru',location:'Ruang kelas B-204',desc:'Botol minum stainless warna biru tertinggal di meja baris depan.',date:'2026-12-03',photo:''},
+ {id:'RPT-106',status:'lost',name:'Laptop silver 14 inci',cat:'Elektronik',color:'silver',location:'Ruang diskusi lantai 2',desc:'Laptop warna silver dengan stiker kecil di sudut kanan atas.',date:'2026-12-01',photo:''}];
+
+/* ===== STORAGE ===== */
+const KR='findora_reports_v2',KH='findora_history_v2';
+const load=k=>{try{const x=JSON.parse(localStorage.getItem(k));return Array.isArray(x)?x:null}catch(e){return null}};
+const save=(k,x)=>{try{localStorage.setItem(k,JSON.stringify(x))}catch(e){}};
+const getReports=()=>{const x=load(KR);return x&&x.length?x:[...DEF]};
+const getHistory=()=>load(KH)||[];
+function saveReports(l){save(KR,l);updateBadges();renderFeed()}
+function addHistory(e){const l=getHistory();l.unshift({createdAt:new Date().toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'}),...e});save(KH,l.slice(0,30));updateBadges()}
+function updateBadges(){const r=getReports().length,h=getHistory().length;$('headerTicketCount').textContent=h;$('statBoard').textContent=r;$('statTicket').textContent=h}
+function toast(t){const x=$('toast');x.textContent=t;x.classList.remove('hidden');clearTimeout(window._tt);window._tt=setTimeout(()=>x.classList.add('hidden'),3400)}
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+
+/* ===== TEMA ===== */
+function syncTheme(){const d=document.documentElement.classList.contains('dark');$('themeIcon').textContent=d?'☀️':'🌙';$('themeLabel').textContent=d?'Bright':'Dark'}
+function toggleTheme(){const d=!document.documentElement.classList.contains('dark');document.documentElement.classList.toggle('dark',d);try{localStorage.setItem('findora_theme',d?'dark':'light')}catch(e){}syncTheme()}
+
+/* ===== NAVIGASI ===== */
+function buildNav(){
+  $('sideNav').innerHTML=MENUS.map(m=>`<button type="button" onclick="switchMenu('${m[0]}')" data-menu="${m[0]}" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-medium text-left"><span>${m[1]}</span><span>${m[2]}</span></button>`).join('');
+  const main=MENUS.filter(m=>MOBILE_MAIN.includes(m[0]));
+  $('mobNav').innerHTML=main.map(m=>`<button type="button" onclick="switchMenu('${m[0]}')" data-menu="${m[0]}" class="mob-nav flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold"><span class="text-lg">${m[1]}</span>${m[3]}</button>`).join('')+`<button type="button" onclick="toggleMore()" data-menu="more" class="mob-nav flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold"><span class="text-lg">☰</span>Lainnya</button>`;
+  $('moreList').innerHTML=MENUS.filter(m=>!MOBILE_MAIN.includes(m[0])).map(m=>`<button type="button" onclick="switchMenu('${m[0]}')" class="fd-tile-interactive w-full flex items-center justify-between p-3.5 rounded-2xl text-left"><span class="fd-text-primary text-sm font-bold">${m[1]} ${m[2]}</span><span class="fd-text-muted">→</span></button>`).join('');
+}
+function toggleMore(){const h=$('moreSheet').classList.contains('hidden');$('moreSheet').classList.toggle('hidden',!h);$('moreBackdrop').classList.toggle('hidden',!h)}
+function closeMore(){$('moreSheet').classList.add('hidden');$('moreBackdrop').classList.add('hidden')}
+function switchMenu(id){
+  currentMenu=id;closeMore();
+  document.querySelectorAll('.view-section').forEach(s=>s.classList.toggle('active',s.id==='view-'+id));
+  document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.menu===id));
+  const more=!MOBILE_MAIN.includes(id);
+  document.querySelectorAll('.mob-nav').forEach(b=>b.classList.toggle('is-active',b.dataset.menu===id||(b.dataset.menu==='more'&&more)));
+  if(id==='board')renderBoard();if(id==='tracker')renderTracker();
+  window.scrollTo({top:0,behavior:'smooth'});
 }
 
-'''
-sub(r'/\* ===== CITY CCTV REQUEST ===== \*/.*?(?=/\* ===== INITIALIZE APPLICATION ===== \*/)', CCTV_JS, "JS cctv")
+/* ===== BERANDA ===== */
+const catVisual=c=>{const k=CATS.find(x=>x[0]===c)||['','Item','📦'];return `<div class="w-full h-full bg-gradient-to-br from-teal-500/20 to-sky-500/20 flex flex-col items-center justify-center gap-1"><span class="text-3xl">${k[2]}</span><span class="fd-text-muted text-[10px] font-bold uppercase tracking-wider">${esc(k[1])}</span></div>`};
+function renderFeed(){
+  $('heroFeed').innerHTML=getReports().slice(0,3).map(i=>`<div onclick="openDetail('${esc(i.id)}')" class="fd-card-interactive cursor-pointer flex items-center justify-between gap-3 p-3 rounded-xl"><div class="min-w-0"><div class="flex items-center gap-2"><span class="fd-text-muted font-mono text-[10px] font-bold">${esc(i.id)}</span><span class="fd-text-primary text-xs font-bold truncate">${esc(i.name)}</span></div><div class="fd-text-muted text-[11px] truncate mt-0.5">${esc(i.location)} · ${esc(i.cat)}</div></div><span class="${i.status==='found'?'fd-badge-accent':'fd-badge-warn'} text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0">${i.status==='found'?'Temuan':'Hilang'}</span></div>`).join('');
+}
+function buildHome(){
+  $('catQuick').innerHTML=CATS.map(c=>`<button type="button" onclick="openBoardCat('${c[0]}')" class="fd-tile-interactive flex items-center gap-2.5 p-3 rounded-xl text-left"><span class="text-xl">${c[2]}</span><span class="fd-text-primary text-xs font-bold">${c[1]}</span></button>`).join('')+`<button type="button" onclick="openBoardCat('all')" class="fd-tile-interactive flex items-center gap-2.5 p-3 rounded-xl text-left"><span class="text-xl">🗂️</span><span class="fd-text-primary text-xs font-bold">Semua Item</span></button>`;
+  $('serviceGrid').innerHTML=SERVICES.map(s=>`<button type="button" onclick="switchMenu('${s[0]}')" class="fd-card-interactive text-left rounded-2xl p-5 flex flex-col gap-3"><span class="text-2xl">${s[1]}</span><div><h3 class="fd-text-primary text-sm font-extrabold">${s[2]}</h3><p class="fd-text-muted text-xs leading-relaxed mt-1.5">${s[3]}</p></div></button>`).join('');
+  const opts=CATS.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('');
+  $('boardCat').insertAdjacentHTML('beforeend',CATS.map(c=>`<option value="${c[0]}">${c[0]}</option>`).join(''));
+  $('category').insertAdjacentHTML('beforeend',CATS.map(c=>`<option value="${c[0]}">${c[0]}</option>`).join(''));
+  $('cctvGrid').innerHTML=CCTV.map(c=>`<a href="${c[3]}" target="_blank" rel="noopener noreferrer" class="fd-card-interactive group rounded-2xl p-5 flex flex-col justify-between gap-3"><div><span class="fd-badge-accent text-[10px] font-bold px-2.5 py-0.5 rounded-full">${c[0]}</span><h3 class="fd-text-primary text-sm font-extrabold mt-2.5">${c[1]}</h3><p class="fd-text-muted text-xs leading-relaxed mt-1.5">${c[2]}</p></div><span class="fd-accent-text text-xs font-bold">Buka CCTV ↗</span></a>`).join('');
+}
+function heroSearch(e){e.preventDefault();const q=v('heroSearchInput');switchMenu('board');$('boardSearch').value=q;renderBoard()}
+function openBoardCat(c){switchMenu('board');$('boardSearch').value='';$('boardStatus').value='all';$('boardCat').value=c;renderBoard()}
+function openCityCctv(e){e.preventDefault();const c=v('cctvCity');window.open('https://www.google.com/search?q='+encodeURIComponent('CCTV online '+(c||'Indonesia')+' live pemerintah'),'_blank','noopener')}
 
-FMT = '''/* ===== DATE HELPER ===== */
-function formatDateYMD(dateObj) {
-  const y = dateObj.getFullYear();
-  const m = String(dateObj.getMonth() + 1).padStart(2, '0');
-  const d = String(dateObj.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
+/* ===== PAPAN ===== */
+function resetBoard(){$('boardSearch').value='';$('boardStatus').value='all';$('boardCat').value='all';renderBoard()}
+function renderBoard(){
+  const q=v('boardSearch').toLowerCase(),st=$('boardStatus').value,ct=$('boardCat').value,all=getReports();
+  const f=all.filter(i=>(st==='all'||i.status===st)&&(ct==='all'||i.cat===ct)&&(!q||`${i.name} ${i.color} ${i.location} ${i.desc} ${i.cat}`.toLowerCase().includes(q)));
+  $('boardCount').textContent=`Menampilkan ${f.length} dari ${all.length} laporan`;
+  $('boardGrid').innerHTML=f.length?f.map(i=>itemCard(i)).join(''):'<div class="fd-surface-muted fd-text-muted md:col-span-3 p-8 rounded-2xl text-center text-sm">Tidak ada laporan yang cocok dengan filter Anda.</div>';
+}
+function itemCard(i,score){
+  const found=i.status==='found';
+  return `<article class="fd-card-interactive rounded-2xl overflow-hidden flex flex-col"><div class="fd-surface-subtle h-32 overflow-hidden relative border-0 border-b">${i.photo?`<img src="${i.photo}" alt="Foto barang" class="w-full h-full object-cover">`:catVisual(i.cat)}<span class="fd-surface fd-text-primary absolute top-2.5 left-2.5 font-mono text-[10px] font-extrabold px-2 py-0.5 rounded-lg">${esc(i.id)}</span></div><div class="p-4 flex-1 flex flex-col justify-between gap-3"><div><div class="flex items-start justify-between gap-2"><div class="fd-text-primary font-extrabold text-sm">${esc(i.name)}</div>${score!=null?`<span class="fd-badge-accent rounded-full text-[11px] font-extrabold px-2 py-0.5">${score}%</span>`:`<span class="${found?'fd-badge-accent':'fd-badge-warn'} rounded-full text-[10px] font-extrabold px-2.5 py-0.5">${found?'Ditemukan':'Hilang'}</span>`}</div><div class="fd-text-muted text-[11px] mt-1">${esc(i.location)} · ${esc(i.cat)} ${i.date?'· '+esc(i.date):''}</div><p class="fd-text-secondary text-xs leading-relaxed mt-2">${esc(i.desc||'Tidak ada keterangan tambahan')}</p></div><button type="button" class="fd-btn-soft w-full py-2.5 rounded-xl text-xs font-bold" onclick="openDetail('${esc(i.id)}')">Rincian & Ajukan Klaim</button></div></article>`;
 }
 
-'''
-sub(r'/\* ===== CONSULTANTS DATA.*?(?=/\* ===== DOCUMENT HELP TABS & LOGIC ===== \*/)', FMT, "JS konsultasi")
-sub(r'\n\s*updateScheduleAvailability\(\);', "", "panggilan updateSchedule", flags=0)
-sub(r'\n\s*initConsultationSchedule\(\);', "", "panggilan initConsultation", flags=0)
+/* ===== LAPOR & PENCOCOKAN ===== */
+function setMode(m){
+  mode=m;$('lostTab').classList.toggle('is-active',m==='lost');$('foundTab').classList.toggle('is-active',m==='found');
+  $('submitBtn').textContent=m==='lost'?'Telusuri & Simpan Laporan':'Simpan Laporan Temuan';$('results').classList.add('hidden');
+}
+$('photo').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{photoData=r.result;$('preview').src=photoData;$('preview').classList.remove('hidden')};r.readAsDataURL(f)});
+$('matchForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const q={name:v('itemName').toLowerCase(),cat:v('category'),color:v('color').toLowerCase(),loc:v('location').toLowerCase(),desc:v('description').toLowerCase()};
+  const btn=$('submitBtn');btn.disabled=true;btn.textContent='Memproses...';
+  setTimeout(()=>{
+    const code='RPT-'+Math.floor(100+Math.random()*900);
+    const nr={id:code,status:mode,name:v('itemName'),cat:v('category'),color:v('color')||'-',location:v('location'),desc:v('description')||'Tidak ada keterangan tambahan.',date:v('date')||ymd(new Date()),photo:photoData||''};
+    const list=getReports();list.unshift(nr);saveReports(list);
+    addHistory({id:code,type:mode==='lost'?'Laporan Barang Hilang':'Laporan Barang Temuan',title:nr.name,summary:`${nr.cat} · ${nr.location} (${nr.date})`,rawText:`KODE LAPORAN: ${code}\nStatus: ${mode.toUpperCase()}\nBarang: ${nr.name}\nKategori: ${nr.cat}\nWarna: ${nr.color}\nLokasi: ${nr.location}\nTanggal: ${nr.date}\nDeskripsi: ${nr.desc}`});
+    scores={};
+    if(mode==='found'){
+      $('resultTitle').textContent='Laporan barang ditemukan berhasil dipublikasikan';$('resultCount').textContent=code;
+      $('resultContent').innerHTML=itemCard(nr,100);toast(`Laporan temuan (${code}) tersimpan ke Papan Laporan.`);
+    }else{
+      const ranked=list.filter(s=>s.id!==code).map(s=>{
+        let sc=0;if(s.status==='found')sc+=10;
+        if(s.name.toLowerCase().includes(q.name)||q.name.includes(s.name.toLowerCase().split(' ')[0]))sc+=35;
+        if(s.cat===q.cat)sc+=20;if(q.color&&s.color.toLowerCase().includes(q.color))sc+=20;
+        if(q.loc&&s.location.toLowerCase().includes(q.loc.split(' ')[0]))sc+=15;
+        if(q.desc&&q.desc.split(/\s+/).some(w=>w.length>3&&s.desc.toLowerCase().includes(w)))sc+=10;
+        return {s,score:Math.min(99,sc<=10?0:Math.round(sc*.85+10))};
+      }).filter(x=>x.score>=25).sort((a,b)=>b.score-a.score).slice(0,3);
+      $('resultTitle').textContent='Laporan yang mendekati pencarian Anda';$('resultCount').textContent=ranked.length+' hasil';
+      $('resultContent').innerHTML=ranked.length?ranked.map(x=>{scores[x.s.id]=x.score;return itemCard(x.s,x.score)}).join(''):`<div class="fd-surface-muted fd-text-secondary md:col-span-3 p-4 rounded-2xl text-sm">Laporan kehilangan Anda (${code}) telah disimpan ke Papan Laporan Publik. Belum ada laporan temuan yang cocok saat ini.</div>`;
+      toast(`Laporan kehilangan (${code}) tersimpan.`);
+    }
+    btn.disabled=false;setMode(mode);$('results').classList.remove('hidden');$('results').scrollIntoView({behavior:'smooth',block:'nearest'});
+  },420);
+});
 
-# ---------------------------------------------------------------- KAMUS EN
-sub(r'^[ \t]*(?:k_\w+|lf_\w+|tk_\w+|v_\w+|sb_partner|sb_hours|sb_btn|stat_law|mb_consult_sub|m_consult|faq_q3|faq_a3|hero_cta_law|qc4_t|qc4_d|lg_cta|ft_proto|m_cctv|mb_cctv_sub|qc3_t|qc3_d|hp_s3_t|hp_s3_d):.*\n', "", "kamus EN", flags=re.M)
+/* ===== MODAL & KLAIM ===== */
+function openDetail(id){
+  const s=getReports().find(x=>x.id===id);if(!s)return;activeItem=s;
+  $('modalTitle').textContent=s.name;$('modalBadge').textContent=s.status==='lost'?'Barang Hilang':'Barang Temuan';
+  $('modalText').textContent=`Kode: ${s.id}. Kategori: ${s.cat}. Warna: ${s.color||'-'}. Lokasi: ${s.location||'-'}. Keterangan: ${s.desc||'-'}.`;
+  $('claimBox').classList.add('hidden');$('claimSecret').value='';
+  $('modal').classList.remove('hidden');$('modal').classList.add('flex');
+}
+function closeModal(){$('modal').classList.add('hidden');$('modal').classList.remove('flex')}
+function submitClaim(){
+  const who=v('claimName'),sec=v('claimSecret');
+  if(!who||!sec){toast('Isi nama/kontak dan ciri rahasia barang terlebih dahulu.');return}
+  const code='CLM-'+Math.floor(100000+Math.random()*900000),n=activeItem?activeItem.name:'Barang',id=activeItem?activeItem.id:'-';
+  addHistory({id:code,type:'Verifikasi Klaim Barang',title:`${n} (${id})`,summary:`Pengaju: ${who} · Ciri verifikasi tercatat`,rawText:`KODE VERIFIKASI KLAIM: ${code}\nLaporan Terkait: ${n} (${id})\nNama Pengaju: ${who}\nCiri Rahasia: ${sec}`});
+  $('claimBox').innerHTML=`Kode Klaim Anda: <b>${code}</b>. Tunjukkan kode ini saat verifikasi dengan pengelola pos keamanan / penemu barang.`;
+  $('claimBox').classList.remove('hidden');toast('Kode verifikasi klaim dibuat & disimpan di Riwayat.');
+}
 
-EN_NEW = """const EN = {
-  cv_h2: 'Free Online CCTV in Indonesia',
-  cv_p: 'Open free public CCTV sites from governments and service providers. Available anytime, no request letter needed.',
-  cv_pill: 'Available Anytime',
-  cv_search_l: 'Find CCTV in another city',
-  cv_search_p: 'Type a city name and the button will open an online CCTV search for that city.',
-  cv_search_btn: 'Search CCTV ↗',
-  cv_list_t: 'Free Public CCTV List',
-  cv_note: 'Note: external sites are run by their owners, so addresses and camera availability may change at any time.',
-  m_cctv: 'Free Online CCTV',
-  mb_cctv_sub: 'Open free public CCTV online',
-  qc3_t: 'Free Online CCTV',
-  qc3_d: 'Open free public CCTV from city governments and toll roads, accessible anytime.',
-  hp_s3_t: '3. Note Last Location & Check CCTV',
-  hp_s3_d: 'Open online CCTV from the CCTV menu to see the location, and report to the police before footage is overwritten.',
-"""
-html = html.replace("const EN = {\n", EN_NEW, 1)
+/* ===== RIWAYAT ===== */
+function renderTracker(){
+  const l=getHistory();
+  $('trackerList').innerHTML=l.length?l.map((i,x)=>`<div class="fd-surface rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"><div class="space-y-1"><div class="flex flex-wrap items-center gap-2"><span class="fd-badge-accent font-mono text-xs font-extrabold px-2.5 py-0.5 rounded-lg">${esc(i.id)}</span><span class="fd-text-secondary text-xs font-bold">${esc(i.type)}</span><span class="fd-text-muted text-[11px]">· ${esc(i.createdAt||'')}</span></div><div class="fd-text-primary text-sm font-extrabold">${esc(i.title)}</div><div class="fd-text-secondary text-xs">${esc(i.summary)}</div></div><div class="flex gap-2 shrink-0"><button type="button" onclick="copyHistory(${x})" class="fd-btn-soft text-xs font-bold px-3.5 py-2 rounded-xl">Salin Detail</button><button type="button" onclick="delHistory(${x})" class="fd-badge-danger text-xs font-bold px-3.5 py-2 rounded-xl">Hapus</button></div></div>`).join(''):`<div class="fd-surface rounded-3xl p-8 text-center space-y-3"><div class="fd-text-primary text-sm font-extrabold">Belum ada riwayat laporan atau tiket</div><p class="fd-text-muted text-xs max-w-md mx-auto leading-relaxed">Setiap laporan barang dan kode klaim yang Anda buat akan muncul otomatis di sini.</p><button type="button" onclick="switchMenu('matching')" class="fd-btn-primary text-xs font-bold px-4 py-2.5 rounded-xl">Buat Laporan Barang</button></div>`;
+}
+function copyRaw(t,msg){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast(msg)}catch(e){toast('Salin manual dari kotak teks.')}document.body.removeChild(a)}
+function copyHistory(i){const x=getHistory()[i];if(x)copyRaw(x.rawText||`${x.id} - ${x.title}: ${x.summary}`,'Detail berhasil disalin.')}
+function delHistory(i){const l=getHistory();l.splice(i,1);save(KH,l);updateBadges();renderTracker();toast('Item riwayat dihapus.')}
+function clearHistory(){try{localStorage.removeItem(KH)}catch(e){}updateBadges();renderTracker();toast('Semua riwayat dibersihkan.')}
 
-open(path, "w", encoding="utf-8").write(html)
-print("Selesai. Backup:", path + ".bak")
-if warn:
-    print("Peringatan - bagian ini tidak ditemukan (cek manual):")
-    for w in warn:
-        print(" -", w)
+/* ===== DOKUMEN ===== */
+function svc(b){document.querySelectorAll('.svc-tab').forEach(t=>t.classList.toggle('is-active',t===b));document.querySelectorAll('.svc-pane').forEach(p=>{p.classList.toggle('hidden',p.id!==b.dataset.pane);p.classList.toggle('block',p.id===b.dataset.pane)})}
+const copyText=id=>copyRaw($(id).textContent,'Teks berhasil disalin.');
+function downloadDraft(id,name){const t=$(id).textContent.trim();if(!t)return;const u=URL.createObjectURL(new Blob([t],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(u);toast('File draf berhasil diunduh.')}
+$('lossForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  $('lossOut').textContent=`DRAF KETERANGAN KEHILANGAN\nSaya, ${v('lName')}, melaporkan kehilangan dokumen ${v('lType')} sekitar tanggal ${v('lDate')} di ${v('lPlace')}.\n\nKronologi:\n${v('lStory')}\n\nSaya mohon diterbitkan surat keterangan kehilangan sebagai syarat pengurusan penggantian dokumen. Data identitas lengkap akan saya sampaikan langsung kepada petugas.`;
+  $('lossOut').classList.remove('hidden');$('lossActions').classList.remove('hidden');
+});
+$('reprintForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const t=v('rType'),have=[...document.querySelectorAll('.rc:checked')].map(c=>c.value);
+  const req=[['police','Surat keterangan kehilangan dari kepolisian'],['kk',t==='KTP'?'Fotokopi Kartu Keluarga':'Fotokopi KTP'],['photo','Pas foto (jika diminta)']];
+  const place=t==='KTP'?'Kantor Disdukcapil atau Mal Pelayanan Publik (MPP)':'Satpas SIM Polresta/Polres terdekat';
+  const q=encodeURIComponent((t==='KTP'?'Disdukcapil ':'Satpas SIM ')+v('rCity'));
+  $('reprintOut').innerHTML=`<div class="space-y-3 mt-4 text-xs"><div class="fd-surface-muted rounded-2xl p-4"><b class="fd-text-primary block text-sm mb-1">Ringkasan pemohon cetak ulang ${esc(t)}</b><span class="fd-text-secondary">${esc(v('rName'))} · ${esc(v('rCity'))} · ${esc(v('rContact'))}</span></div><div class="fd-surface-muted rounded-2xl p-4"><b class="fd-text-primary block text-sm mb-1.5">Kelengkapan berkas</b><ul class="fd-text-secondary space-y-1">${req.map(r=>`<li>${have.includes(r[0])?'✅ Lengkap':'⬜ Belum'} — ${r[1]}</li>`).join('')}</ul></div><div class="fd-surface-muted rounded-2xl p-4"><b class="fd-text-primary block text-sm mb-1">Instansi tujuan</b><p class="fd-text-secondary">${place}</p><a class="fd-btn-secondary inline-block mt-2.5 font-bold px-3.5 py-2 rounded-xl" target="_blank" rel="noopener" href="https://www.google.com/maps/search/${q}">Cari lokasi di peta ↗</a></div></div>`;
+});
+function updateMaps(){
+  const c=v('cityInput'),s=c?encodeURIComponent(' '+c):'+terdekat',m='https://www.google.com/maps/search/';
+  $('mapDisduk').href=m+'Disdukcapil'+s;$('mapMpp').href=m+'Mal+Pelayanan+Publik'+s;$('mapSatpas').href=m+'Satpas+SIM'+s;$('mapPolsek').href=m+'Polsek'+s;
+}
+
+/* ===== MASKOT & INTRO ===== */
+const O='#0f3d3a';
+const MASCOT=`<svg viewBox="0 0 200 220"><ellipse cx="100" cy="208" rx="46" ry="8" fill="rgba(15,61,58,.25)"/><g class="m-jump"><g class="m-bob"><ellipse cx="80" cy="196" rx="16" ry="8" fill="#0f172a" stroke="${O}" stroke-width="4"/><ellipse cx="120" cy="196" rx="16" ry="8" fill="#0f172a" stroke="${O}" stroke-width="4"/><g class="m-wave"><path d="M54 132Q30 120 26 98" fill="none" stroke="${O}" stroke-width="13" stroke-linecap="round"/><path d="M54 132Q30 120 26 98" fill="none" stroke="#2563eb" stroke-width="6" stroke-linecap="round"/><circle cx="26" cy="96" r="7" fill="#fcd9b6" stroke="${O}" stroke-width="3.5"/></g><ellipse cx="100" cy="150" rx="50" ry="48" fill="#2563eb" stroke="${O}" stroke-width="4.5"/><path d="M100 134l5 10 11 1.5-8 8 2 11-10-5.5-10 5.5 2-11-8-8 11-1.5z" fill="#fcd34d" stroke="${O}" stroke-width="3" stroke-linejoin="round"/><path d="M148 130Q168 126 172 110" fill="none" stroke="${O}" stroke-width="13" stroke-linecap="round"/><path d="M148 130Q168 126 172 110" fill="none" stroke="#2563eb" stroke-width="6" stroke-linecap="round"/><line x1="172" y1="106" x2="184" y2="82" stroke="${O}" stroke-width="8" stroke-linecap="round"/><circle cx="192" cy="62" r="22" fill="rgba(186,230,253,.55)" stroke="${O}" stroke-width="5"/><circle cx="100" cy="88" r="46" fill="#fcd9b6" stroke="${O}" stroke-width="4.5"/><path d="M56 68Q54 28 100 26Q146 28 144 68Z" fill="#1e3a8a" stroke="${O}" stroke-width="4.5" stroke-linejoin="round"/><path d="M56 68Q100 86 144 68Q142 78 100 82Q58 78 56 68Z" fill="#0f172a" stroke="${O}" stroke-width="4" stroke-linejoin="round"/><path d="M100 32l4 8 9 1.2-6.5 6.3 1.6 9-8.1-4.3-8.1 4.3 1.6-9-6.5-6.3 9-1.2z" fill="#fcd34d" stroke="${O}" stroke-width="2.5" stroke-linejoin="round"/><g class="m-eyes"><ellipse cx="82" cy="98" rx="11" ry="13" fill="#fff" stroke="${O}" stroke-width="3.5"/><ellipse cx="118" cy="98" rx="11" ry="13" fill="#fff" stroke="${O}" stroke-width="3.5"/><circle cx="82" cy="100" r="6" fill="${O}"/><circle cx="118" cy="100" r="6" fill="${O}"/></g><circle cx="64" cy="114" r="7" fill="#fda4af" opacity=".85"/><circle cx="136" cy="114" r="7" fill="#fda4af" opacity=".85"/><path d="M88 116Q100 128 112 116" fill="none" stroke="${O}" stroke-width="4" stroke-linecap="round"/></g></g></svg>`;
+$('fdMascotBig').innerHTML=MASCOT;$('fdDashMascot').innerHTML=MASCOT;
+document.body.classList.add('fd-lock');
+$('fdEnter').addEventListener('click',()=>{$('fdIntro').classList.add('fd-hide');document.body.classList.remove('fd-lock');setTimeout(()=>$('fdIntro').remove(),800)});
+
+/* ===== INIT ===== */
+buildNav();buildHome();syncTheme();updateBadges();renderFeed();updateMaps();switchMenu('home');
+</script>
+</body>
+</html>
