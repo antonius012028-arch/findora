@@ -1,250 +1,177 @@
-/* Findora visual refinement — keep this file beside index.html */
-:root {
-  --fd-polish-ink: #122b3a;
-  --fd-polish-muted: #617587;
-  --fd-polish-line: rgba(148, 163, 184, .22);
-}
-html.dark {
-  --fd-polish-ink: #edf7fa;
-  --fd-polish-muted: #a5b7c5;
-  --fd-polish-line: rgba(148, 163, 184, .16);
-}
-body {
-  letter-spacing: -.012em;
-}
-.fd-header {
-  box-shadow: 0 5px 24px rgba(15, 23, 42, .035);
-}
-.fd-surface, .fd-card-interactive, .fd-tile-interactive {
-  border-radius: 20px;
-}
-.fd-card-interactive:hover, .fd-tile-interactive:hover {
-  transform: translateY(-2px);
-}
-.view-section.active {
-  animation: fdPageEnter .34s cubic-bezier(.2,.75,.25,1);
-}
-@keyframes fdPageEnter {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
+#!/usr/bin/env python3
+"""
+Patch Findora index.html:
+ 1. Hapus seluruh fitur Konsultasi Hukum (menu, kartu, form, JS, kamus EN).
+ 2. Ubah menu CCTV jadi daftar tautan CCTV online gratis (akses kapan saja).
+
+Pemakaian:  python patch_findora.py index.html
+Backup otomatis: index.html.bak
+"""
+import re
+import shutil
+import sys
+
+path = sys.argv[1] if len(sys.argv) > 1 else "index.html"
+shutil.copyfile(path, path + ".bak")
+html = open(path, encoding="utf-8").read()
+warn = []
+
+
+def sub(pattern, repl, label, flags=re.S):
+    global html
+    html, n = re.subn(pattern, lambda m: repl, html, flags=flags)
+    if n == 0:
+        warn.append(label)
+
+
+def rep(old, new, label):
+    global html
+    if old not in html:
+        warn.append(label)
+        return
+    html = html.replace(old, new)
+
+
+# ---------------------------------------------------------------- HAPUS KONSULTASI
+sub(r'\s*<button type="button" onclick="switchMenu\(\'consultation\'\)" data-menu="consultation".*?</button>', "", "nav sidebar")
+sub(r'\s*<!-- Law Firm Card in Sidebar -->.*?(?=\s*</aside>)', "", "kartu law firm sidebar")
+sub(r'\s*<button type="button" onclick="switchMenu\(\'consultation\'\)" class="fd-tile-interactive w-full.*?</button>', "", "tile menu mobile")
+sub(r'\s*<button type="button" onclick="switchMenu\(\'consultation\'\)" class="fd-btn-secondary[^>]*data-i18n="hero_cta_law">.*?</button>', "", "tombol hero")
+sub(r'\s*<button type="button" onclick="switchMenu\(\'consultation\'\)" class="fd-card-interactive group text-left rounded-2xl p-4">.*?</button>', "", "kartu statistik mitra hukum")
+sub(r'\s*<button type="button" onclick="switchMenu\(\'consultation\'\)" class="fd-card-interactive text-left group rounded-2xl p-5.*?</button>', "", "kartu bento konsultasi")
+sub(r'\s*<section id="view-consultation".*?</section>', "", "section konsultasi")
+sub(r'\s*<button type="button" onclick="switchMenu\(\'consultation\'\)" class="fd-btn-soft[^>]*>.*?</button>', "", "tombol tracker")
+sub(r'\s*<div class="pt-2">\s*<button type="button" onclick="switchMenu\(\'consultation\'\)" class="fd-btn-primary.*?</button>\s*</div>', "", "CTA regulasi")
+sub(r'\s*<details[^>]*>(?:(?!</details>).)*data-i18n="faq_q3".*?</details>', "", "FAQ konsultasi")
+sub(r'\s*<div data-i18n="ft_proto">.*?</div>', "", "footer mitra hukum")
+
+rep("lg:grid-cols-4 gap-3.5", "sm:grid-cols-3 gap-3.5", "grid statistik")
+rep("'cctv', 'consultation', ", "'cctv', ", "daftar menu more")
+
+# teks yang menyebut konsultasi hukum
+rep("ajukan peninjauan CCTV kota, hingga jadwalkan konsultasi hukum dalam satu ruang kerja",
+    "akses CCTV publik online gratis, hingga urus dokumen hilang dalam satu ruang kerja", "hero_p id")
+rep("request city CCTV reviews, or schedule legal consultations in one workspace",
+    "open free public CCTV, and handle lost documents in one workspace", "hero_p en")
+rep("atau lanjutkan dengan bantuan dokumen & konsultasi hukum.", "atau lanjutkan dengan bantuan dokumen.", "st3 id")
+rep("or proceed with document and legal consultation assistance.", "or proceed with document assistance.", "st3 en")
+
+# ---------------------------------------------------------------- UBAH CCTV: teks menu
+rep("Permohonan Peninjauan CCTV", "CCTV Online Gratis", "qc3_t id")
+rep("Buat dan unduh draf surat permohonan resmi peninjauan rekaman CCTV ruang publik untuk pengelola.",
+    "Buka CCTV publik gratis dari pemerintah kota & jalan tol, bisa diakses kapan saja.", "qc3_d id")
+rep("Permohonan CCTV", "CCTV Online Gratis", "m_cctv id")
+rep("Draf surat peninjauan CCTV ruang publik", "Akses CCTV publik online gratis", "mb_cctv_sub id")
+rep("Catat Titik Terakhir & Ajukan CCTV", "Catat Titik Terakhir & Cek CCTV", "hp_s3_t id")
+rep("Segera buat draf permohonan CCTV sebelum rekaman tertimpa otomatis.",
+    "Buka CCTV online di menu CCTV untuk melihat kondisi lokasi, dan segera lapor ke polisi sebelum rekaman tertimpa otomatis.", "hp_s3_d id")
+
+# ---------------------------------------------------------------- UBAH CCTV: section baru
+LINKS = [
+    ("Jakarta", "Jakarta Smart City - Peta CCTV", "Ratusan titik CCTV lalu lintas & ruang publik DKI Jakarta.", "https://smartcity.jakarta.go.id/maps/"),
+    ("Jakarta & sekitar", "Molecool Live CCTV", "Live CCTV HD gratis di Jakarta dan sekitarnya.", "https://www.molecool.id/live-cctv"),
+    ("Bandung", "Pelindung Kota Bandung", "Pemantauan lalu lintas Kota Bandung, ratusan kamera.", "https://pelindung.bandung.go.id"),
+    ("Jalan Tol", "BPJT - CCTV Jalan Tol", "Pantau kondisi ruas jalan tol dari Kementerian PU.", "https://bpjt.pu.go.id/cctv/"),
+    ("Yogyakarta", "CCTV Kota Yogyakarta", "Cari tautan resmi CCTV Jogja (MAM Jogjaprov / Pemkot).", "https://www.google.com/search?q=CCTV+Jogja+online+live+mam+jogjaprov"),
+    ("Semarang", "Pantau Semar", "Cari tautan resmi CCTV online Kota Semarang.", "https://www.google.com/search?q=Pantau+Semar+CCTV+Semarang+online"),
+    ("Surabaya", "SITS CCTV Surabaya", "Cari tautan resmi CCTV online Kota Surabaya.", "https://www.google.com/search?q=CCTV+online+Surabaya+SITS+live"),
+]
+cards = "\n".join(
+    f'''              <a href="{u}" target="_blank" rel="noopener noreferrer" class="fd-card-interactive group rounded-2xl p-5 flex flex-col justify-between gap-3">
+                <div>
+                  <span class="fd-badge-accent text-[10px] font-bold px-2.5 py-0.5 rounded-full">{tag}</span>
+                  <h3 class="fd-text-primary text-sm font-extrabold mt-2.5">{t}</h3>
+                  <p class="fd-text-muted text-xs leading-relaxed mt-1.5">{d}</p>
+                </div>
+                <span class="fd-accent-text text-xs font-bold group-hover:translate-x-0.5 transition">Buka CCTV ↗</span>
+              </a>'''
+    for tag, t, d, u in LINKS
+)
+
+CCTV_SECTION = f'''
+        <section id="view-cctv" class="view-section space-y-6">
+          <div class="fd-surface rounded-3xl p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-cyan-500">Live Public CCTV</span>
+              <h2 class="fd-text-primary text-xl sm:text-2xl font-extrabold mt-0.5" data-i18n="cv_h2">CCTV Online Gratis Indonesia</h2>
+              <p class="fd-text-secondary text-sm mt-1 max-w-2xl" data-i18n="cv_p">
+                Langsung buka situs CCTV publik gratis milik pemerintah dan penyedia layanan. Bisa diakses kapan saja tanpa surat permohonan.
+              </p>
+            </div>
+            <span class="fd-badge-accent self-start sm:self-center rounded-full px-3.5 py-1 text-xs font-bold shrink-0" data-i18n="cv_pill">Akses Kapan Saja</span>
+          </div>
+
+          <div class="fd-surface rounded-3xl p-6 sm:p-7">
+            <label for="cctvCityInput" class="fd-text-primary block text-sm font-extrabold mb-1" data-i18n="cv_search_l">Cari CCTV di kota lain</label>
+            <p class="fd-text-muted text-xs mb-3" data-i18n="cv_search_p">Ketik nama kota, lalu tombol di samping akan membuka pencarian CCTV online kota tersebut.</p>
+            <form onsubmit="openCityCctv(event)" class="flex flex-col sm:flex-row gap-2">
+              <input id="cctvCityInput" type="text" placeholder="Contoh: Sleman, Medan, Makassar" class="fd-input flex-1 rounded-xl px-3.5 py-2.5 text-sm">
+              <button type="submit" class="fd-btn-accent font-bold text-sm px-5 py-2.5 rounded-xl shrink-0" data-i18n="cv_search_btn">Cari CCTV ↗</button>
+            </form>
+          </div>
+
+          <div class="fd-surface rounded-3xl p-6 sm:p-7">
+            <h3 class="fd-text-primary text-base font-extrabold mb-4" data-i18n="cv_list_t">Daftar CCTV Publik Gratis</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+{cards}
+            </div>
+            <p class="fd-text-muted text-[11px] mt-5 leading-relaxed" data-i18n="cv_note">
+              Catatan: situs eksternal dikelola pihak masing-masing, sehingga alamat dan ketersediaan kamera bisa berubah sewaktu-waktu.
+            </p>
+          </div>
+        </section>'''
+
+sub(r'\s*<section id="view-cctv".*?</section>', CCTV_SECTION, "section cctv")
+
+# ---------------------------------------------------------------- JS
+CCTV_JS = '''/* ===== CCTV ONLINE: cari kota lain ===== */
+function openCityCctv(e) {
+  if (e) e.preventDefault();
+  const city = v('cctvCityInput');
+  const q = encodeURIComponent('CCTV online ' + (city || 'Indonesia') + ' live pemerintah');
+  window.open('https://www.google.com/search?q=' + q, '_blank', 'noopener');
 }
 
-/* Dashboard welcome stage */
-.fd-welcome-panel {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  grid-template-columns: minmax(210px, .78fr) minmax(0, 1.45fr);
-  gap: clamp(22px, 4vw, 48px);
-  align-items: center;
-  overflow: hidden;
-  padding: clamp(22px, 3.5vw, 38px);
-  border: 1px solid var(--border-color);
-  border-radius: 28px;
-  background:
-    radial-gradient(circle at 12% 18%, rgba(45,212,191,.15), transparent 33%),
-    radial-gradient(circle at 90% 85%, rgba(56,189,248,.12), transparent 34%),
-    var(--bg-surface);
-  box-shadow: 0 12px 38px rgba(15, 23, 42, .045);
-}
-.fd-welcome-panel:after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  width: 280px;
-  height: 280px;
-  right: -115px;
-  top: -150px;
-  border: 1px solid rgba(20,184,166,.16);
-  border-radius: 50%;
-  box-shadow: 0 0 0 25px rgba(20,184,166,.025), 0 0 0 55px rgba(20,184,166,.02);
-}
-.fd-welcome-visual {
-  position: relative;
-  min-height: 250px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 24px;
-  background: linear-gradient(145deg, rgba(204,251,241,.65), rgba(224,242,254,.62));
-  overflow: hidden;
-}
-html.dark .fd-welcome-visual {
-  background: linear-gradient(145deg, rgba(15,118,110,.18), rgba(14,116,144,.18));
-}
-.fd-dashboard-mascot {
-  position: relative;
-  z-index: 2;
-  width: min(78%, 220px);
-  aspect-ratio: 200 / 220;
-  filter: drop-shadow(0 12px 12px rgba(15,61,58,.13));
-  animation: fdMascotEntrance .9s cubic-bezier(.2,.8,.2,1) both;
-}
-.fd-dashboard-mascot svg { width: 100%; height: 100%; overflow: visible; }
-.fd-welcome-visual .m-bob { animation-duration: 1.65s; }
-.fd-welcome-visual .m-jump { animation-duration: 7s; }
-.fd-welcome-orbit {
-  position: absolute;
-  border: 1px solid rgba(13,148,136,.2);
-  border-radius: 50%;
-  pointer-events: none;
-}
-.fd-orbit-one { width: 220px; height: 220px; animation: fdOrbit 18s linear infinite; }
-.fd-orbit-two { width: 275px; height: 275px; border-style: dashed; animation: fdOrbit 28s linear infinite reverse; }
-.fd-welcome-spark { position: absolute; z-index: 3; color: #0d9488; font-size: 25px; animation: fdSpark 2.6s ease-in-out infinite; }
-.fd-spark-one { top: 18%; left: 18%; }
-.fd-spark-two { right: 17%; bottom: 23%; animation-delay: .8s; }
-.fd-welcome-caption {
-  position: absolute;
-  z-index: 4;
-  bottom: 13px;
-  left: 50%;
-  transform: translateX(-50%);
-  white-space: nowrap;
-  padding: 7px 12px;
-  border: 1px solid rgba(13,148,136,.18);
-  border-radius: 999px;
-  color: #0f766e;
-  background: rgba(255,255,255,.88);
-  font-size: 10px;
-  font-weight: 800;
-  box-shadow: 0 5px 18px rgba(15,23,42,.06);
-}
-.fd-live-dot {
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  margin-right: 6px;
-  border-radius: 50%;
-  background: #10b981;
-  box-shadow: 0 0 0 4px rgba(16,185,129,.12);
-  animation: fdLivePulse 1.8s ease-out infinite;
-}
-.fd-welcome-copy { min-width: 0; }
-.fd-welcome-kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--accent-text);
-  font-size: 10px;
-  font-weight: 900;
-  letter-spacing: .15em;
-}
-.fd-welcome-kicker:before {
-  content: "";
-  width: 20px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--accent-primary);
-}
-.fd-welcome-copy h2 {
-  margin: 10px 0 0;
-  color: var(--text-primary);
-  font-size: clamp(24px, 3vw, 35px);
-  font-weight: 850;
-  letter-spacing: -.055em;
-  line-height: 1.14;
-}
-.fd-welcome-copy h2 span {
-  display: block;
-  color: var(--accent-primary);
-}
-.fd-welcome-quote {
-  max-width: 610px;
-  margin: 14px 0 0;
-  color: var(--text-secondary);
-  font-size: 13px;
-  line-height: 1.8;
-}
-.fd-welcome-author {
-  margin-top: 5px;
-  color: var(--text-muted);
-  font-size: 10px;
-  font-weight: 700;
-}
-.fd-priority-actions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 9px;
-  margin-top: 20px;
-}
-.fd-priority-btn {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: 10px;
-  padding: 11px 12px;
-  border: 1px solid var(--border-color);
-  border-radius: 14px;
-  color: var(--text-primary);
-  background: var(--bg-surface-muted);
-  text-align: left;
-  transition: transform .2s ease, border-color .2s ease, background .2s ease, box-shadow .2s ease;
-}
-.fd-priority-btn:hover {
-  transform: translateY(-2px);
-  border-color: var(--accent-primary);
-  background: var(--accent-soft);
-  box-shadow: 0 8px 18px rgba(13,148,136,.08);
-}
-.fd-priority-icon {
-  display: grid;
-  width: 34px;
-  height: 34px;
-  flex: 0 0 34px;
-  place-items: center;
-  border-radius: 11px;
-  color: var(--accent-text);
-  background: var(--accent-soft);
-  font-size: 21px;
-  font-weight: 700;
-}
-.fd-priority-btn span:nth-child(2) { min-width: 0; }
-.fd-priority-btn b, .fd-priority-btn small { display: block; }
-.fd-priority-btn b { font-size: 11px; font-weight: 850; }
-.fd-priority-btn small { margin-top: 2px; color: var(--text-muted); font-size: 9px; line-height: 1.35; }
-.fd-priority-btn i { margin-left: auto; color: var(--text-muted); font-size: 13px; font-style: normal; }
+'''
+sub(r'/\* ===== CITY CCTV REQUEST ===== \*/.*?(?=/\* ===== INITIALIZE APPLICATION ===== \*/)', CCTV_JS, "JS cctv")
 
-@keyframes fdMascotEntrance {
-  from { opacity: 0; transform: translateY(18px) scale(.92); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+FMT = '''/* ===== DATE HELPER ===== */
+function formatDateYMD(dateObj) {
+  const y = dateObj.getFullYear();
+  const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+  const d = String(dateObj.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
 }
-@keyframes fdOrbit { to { transform: rotate(360deg); } }
-@keyframes fdSpark { 0%,100% { opacity: .35; transform: scale(.8) rotate(-10deg); } 50% { opacity: 1; transform: scale(1.18) rotate(12deg); } }
-@keyframes fdLivePulse { 0% { box-shadow: 0 0 0 0 rgba(16,185,129,.35); } 100% { box-shadow: 0 0 0 7px rgba(16,185,129,0); } }
 
-/* Keep navigation compact, readable and touch-friendly */
-.nav-item { min-height: 42px; }
-.mob-nav { min-width: 0; }
-button, a { -webkit-tap-highlight-color: transparent; }
-button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
-  outline: 3px solid rgba(20,184,166,.42);
-  outline-offset: 2px;
-}
-@media (max-width: 767px) {
-  .fd-welcome-panel {
-    grid-template-columns: 1fr;
-    gap: 18px;
-    padding: 16px;
-    border-radius: 22px;
-  }
-  .fd-welcome-visual { min-height: 205px; }
-  .fd-dashboard-mascot { width: 165px; }
-  .fd-orbit-one { width: 175px; height: 175px; }
-  .fd-orbit-two { width: 215px; height: 215px; }
-  .fd-welcome-copy h2 { font-size: 25px; }
-  .fd-welcome-quote { font-size: 12px; }
-  .fd-priority-actions { gap: 7px; margin-top: 15px; }
-  .fd-priority-btn { padding: 9px; gap: 7px; }
-  .fd-priority-icon { width: 30px; height: 30px; flex-basis: 30px; }
-  .fd-priority-btn b { font-size: 10px; }
-  .fd-priority-btn small { font-size: 8px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .fd-welcome-panel *, .fd-welcome-panel *:before, .fd-welcome-panel *:after {
-    animation-duration: .01ms !important;
-    animation-iteration-count: 1 !important;
-    scroll-behavior: auto !important;
-    transition-duration: .01ms !important;
-  }
-}
+'''
+sub(r'/\* ===== CONSULTANTS DATA.*?(?=/\* ===== DOCUMENT HELP TABS & LOGIC ===== \*/)', FMT, "JS konsultasi")
+sub(r'\n\s*updateScheduleAvailability\(\);', "", "panggilan updateSchedule", flags=0)
+sub(r'\n\s*initConsultationSchedule\(\);', "", "panggilan initConsultation", flags=0)
+
+# ---------------------------------------------------------------- KAMUS EN
+sub(r'^[ \t]*(?:k_\w+|lf_\w+|tk_\w+|v_\w+|sb_partner|sb_hours|sb_btn|stat_law|mb_consult_sub|m_consult|faq_q3|faq_a3|hero_cta_law|qc4_t|qc4_d|lg_cta|ft_proto|m_cctv|mb_cctv_sub|qc3_t|qc3_d|hp_s3_t|hp_s3_d):.*\n', "", "kamus EN", flags=re.M)
+
+EN_NEW = """const EN = {
+  cv_h2: 'Free Online CCTV in Indonesia',
+  cv_p: 'Open free public CCTV sites from governments and service providers. Available anytime, no request letter needed.',
+  cv_pill: 'Available Anytime',
+  cv_search_l: 'Find CCTV in another city',
+  cv_search_p: 'Type a city name and the button will open an online CCTV search for that city.',
+  cv_search_btn: 'Search CCTV ↗',
+  cv_list_t: 'Free Public CCTV List',
+  cv_note: 'Note: external sites are run by their owners, so addresses and camera availability may change at any time.',
+  m_cctv: 'Free Online CCTV',
+  mb_cctv_sub: 'Open free public CCTV online',
+  qc3_t: 'Free Online CCTV',
+  qc3_d: 'Open free public CCTV from city governments and toll roads, accessible anytime.',
+  hp_s3_t: '3. Note Last Location & Check CCTV',
+  hp_s3_d: 'Open online CCTV from the CCTV menu to see the location, and report to the police before footage is overwritten.',
+"""
+html = html.replace("const EN = {\n", EN_NEW, 1)
+
+open(path, "w", encoding="utf-8").write(html)
+print("Selesai. Backup:", path + ".bak")
+if warn:
+    print("Peringatan - bagian ini tidak ditemukan (cek manual):")
+    for w in warn:
+        print(" -", w)
